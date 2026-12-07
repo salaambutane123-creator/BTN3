@@ -10,6 +10,7 @@
   <link id="pwaManifestLink" rel="manifest" href="" />
   <title>BTN3 — Multilingual Voice Book Reader</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -364,8 +365,8 @@
           <span class="hidden lg:inline" id="lblScanPhoto">Scan Page</span>
         </button>
 
-        <!-- Custom Book / Import Button -->
-        <button id="openCustomBookBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-medium flex items-center gap-1" title="Import or Paste Book">
+        <!-- Custom Book / Import PDF or TXT Button -->
+        <button id="openCustomBookBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-medium flex items-center gap-1" title="Upload PDF / TXT or Paste Book">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
@@ -776,11 +777,11 @@
     </div>
   </div>
 
-  <!-- Modal: Import / Paste Custom Book -->
+  <!-- Modal: Import / Upload PDF or TXT Custom Book -->
   <div id="customBookModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-theme pb-3">
-        <h3 class="text-lg font-bold">Add Custom Book or Text</h3>
+        <h3 class="text-lg font-bold">Add Custom Book (PDF, TXT, or Paste)</h3>
         <button id="closeCustomBookBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
       </div>
 
@@ -788,7 +789,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs text-muted mb-1">Book Title</label>
-            <input id="customTitleInput" type="text" required placeholder="e.g., My Notes or Story" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
+            <input id="customTitleInput" type="text" required placeholder="e.g., My PDF Book or Notes" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
           </div>
           <div>
             <label class="block text-xs text-muted mb-1">Language & Direction</label>
@@ -801,24 +802,28 @@
         </div>
 
         <div>
-          <div class="flex items-center justify-between mb-1">
-            <label class="text-xs text-muted">Content (Separate chapters with <code>### Chapter Title</code>)</label>
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+            <label class="text-xs text-muted">Content (Chapters split automatically from PDF or <code>### Title</code>)</label>
             <div class="flex items-center gap-3">
               <button type="button" id="modalVocalizeBtn" class="hidden accent-text text-xs font-semibold hover:underline flex items-center gap-1">
                 <span>✨ تشكيل إعرابي تلقائي (Auto-Tashkeel)</span>
               </button>
-              <label class="cursor-pointer accent-text text-xs font-semibold hover:underline">
-                Upload .txt file
-                <input id="txtFileInput" type="file" accept=".txt" class="hidden" />
+              <label class="cursor-pointer px-2.5 py-1 rounded-lg accent-soft-bg text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
+                <span>📄 Upload PDF / TXT</span>
+                <input id="bookFileInput" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="hidden" />
               </label>
             </div>
           </div>
-          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="### Chapter 1: Beginning&#10;Paste your text here. Separate paragraphs with blank lines..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
+          <div id="pdfImportStatus" class="hidden mb-2 px-3 py-2 rounded-xl accent-soft-bg text-xs font-medium flex items-center gap-2">
+            <span id="pdfImportSpinner" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+            <span id="pdfImportStatusText">Reading PDF pages...</span>
+          </div>
+          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="Upload a .pdf or .txt file above, or paste your text here..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" id="cancelCustomBookBtn" class="px-4 py-2 rounded-xl border border-theme text-xs font-medium">Cancel</button>
-          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Save to Library</button>
+          <button type="submit" id="saveCustomBookBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Save to Library</button>
         </div>
       </form>
     </div>
@@ -896,6 +901,9 @@
      * BTN3 — Multi-Language Voice Book Reader
      * Supports English (LTR), Turkish (LTR with enhanced clarity), and Arabic (RTL with full grammatical I'rab / Tashkeel)
      */
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
 
     // ==========================================
     // 1. SAMPLE LIBRARY DATA (EN, TR, AR)
@@ -1182,7 +1190,10 @@
       customBookForm: document.getElementById('customBookForm'),
       customLangSelect: document.getElementById('customLangSelect'),
       modalVocalizeBtn: document.getElementById('modalVocalizeBtn'),
-      txtFileInput: document.getElementById('txtFileInput'),
+      bookFileInput: document.getElementById('bookFileInput'),
+      pdfImportStatus: document.getElementById('pdfImportStatus'),
+      pdfImportStatusText: document.getElementById('pdfImportStatusText'),
+      saveCustomBookBtn: document.getElementById('saveCustomBookBtn'),
       // Photo OCR Modal
       openPhotoScanBtn: document.getElementById('openPhotoScanBtn'),
       photoScanModal: document.getElementById('photoScanModal'),
@@ -2254,7 +2265,7 @@
     });
 
     // ==========================================
-    // 9. EVENT LISTENERS & CUSTOM BOOK IMPORT
+    // 9. EVENT LISTENERS & CUSTOM BOOK IMPORT (PDF + TXT)
     // ==========================================
     document.querySelectorAll('.lang-btn').forEach(btn => {
       btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
@@ -2394,10 +2405,11 @@
     els.openGuideBtn.addEventListener('click', () => els.guideModal.classList.remove('hidden'));
     els.closeGuideBtn.addEventListener('click', () => els.guideModal.classList.add('hidden'));
 
-    // Custom Book Modal & File Upload
+    // Custom Book Modal & PDF / TXT File Upload
     els.openCustomBookBtn.addEventListener('click', () => {
       els.customLangSelect.value = state.lang;
       els.modalVocalizeBtn.classList.toggle('hidden', state.lang !== 'ar');
+      els.pdfImportStatus.classList.add('hidden');
       els.customBookModal.classList.remove('hidden');
     });
     els.closeCustomBookBtn.addEventListener('click', () => els.customBookModal.classList.add('hidden'));
@@ -2458,15 +2470,103 @@
       );
     });
 
-    els.txtFileInput.addEventListener('change', (e) => {
+    async function extractTextFromPDFFile(file, chosenLang) {
+      if (!window.pdfjsLib) {
+        throw new Error('PDF reader library did not load. Check your internet connection and reload.');
+      }
+      const arrayBuffer = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+      const totalPages = pdf.numPages;
+      const pageSections = [];
+
+      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
+        els.pdfImportStatusText.textContent = `Extracting PDF page ${pageNum} of ${totalPages}...`;
+        const page = await pdf.getPage(pageNum);
+        const textContent = await page.getTextContent();
+
+        let lastY = null;
+        let currentLine = [];
+        const lines = [];
+
+        for (const item of textContent.items) {
+          const str = item.str;
+          if (!str) continue;
+          const y = item.transform ? item.transform[5] : null;
+          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
+            lines.push(currentLine.join(' ').trim());
+            currentLine = [str];
+          } else {
+            currentLine.push(str);
+          }
+          if (y !== null) lastY = y;
+        }
+        if (currentLine.length) lines.push(currentLine.join(' ').trim());
+
+        const pageText = lines
+          .filter(Boolean)
+          .join('\n')
+          .replace(/\s+([.,;:!?؟])/g, '$1')
+          .trim();
+
+        if (pageText) {
+          const pageHeader = chosenLang === 'ar'
+            ? `### الصفحة ${pageNum}`
+            : chosenLang === 'tr'
+            ? `### Sayfa ${pageNum}`
+            : `### Page ${pageNum}`;
+          pageSections.push(`${pageHeader}\n${pageText}`);
+        }
+      }
+
+      return {
+        fullText: pageSections.join('\n\n'),
+        totalPages
+      };
+    }
+
+    els.bookFileInput.addEventListener('change', async (e) => {
       const file = e.target.files[0];
       if (!file) return;
+
+      const isPDF = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+      const titleInput = document.getElementById('customTitleInput');
+      const contentInput = document.getElementById('customContentInput');
+
+      if (!titleInput.value) {
+        titleInput.value = file.name.replace(/\.(pdf|txt)$/i, '');
+      }
+
+      if (isPDF) {
+        els.pdfImportStatus.classList.remove('hidden');
+        els.pdfImportStatusText.textContent = `Loading "${file.name}"...`;
+        els.saveCustomBookBtn.disabled = true;
+        try {
+          const { fullText, totalPages } = await extractTextFromPDFFile(file, els.customLangSelect.value);
+          if (!fullText.trim()) {
+            els.pdfImportStatusText.textContent = 'This PDF appears to be scanned images (no selectable text). Use "Scan Page" in the top bar to read page photos!';
+          } else {
+            contentInput.value = fullText;
+            const detected = detectTextLanguage(fullText);
+            els.customLangSelect.value = detected;
+            els.modalVocalizeBtn.classList.toggle('hidden', detected !== 'ar');
+            els.pdfImportStatusText.textContent = `Loaded ${totalPages} PDF page(s) successfully! Click "Save to Library" to read.`;
+          }
+        } catch (err) {
+          els.pdfImportStatusText.textContent = `PDF error: ${err.message}`;
+        } finally {
+          els.saveCustomBookBtn.disabled = false;
+        }
+        return;
+      }
+
+      // Plain .txt file
+      els.pdfImportStatus.classList.add('hidden');
       const reader = new FileReader();
       reader.onload = (ev) => {
-        document.getElementById('customContentInput').value = ev.target.result;
-        if (!document.getElementById('customTitleInput').value) {
-          document.getElementById('customTitleInput').value = file.name.replace(/\.txt$/i, '');
-        }
+        contentInput.value = ev.target.result;
+        const detected = detectTextLanguage(ev.target.result);
+        els.customLangSelect.value = detected;
+        els.modalVocalizeBtn.classList.toggle('hidden', detected !== 'ar');
       };
       reader.readAsText(file);
     });
@@ -2505,13 +2605,14 @@
       LIBRARY_DATA[lang].push(newBook);
       els.customBookModal.classList.add('hidden');
       els.customBookForm.reset();
+      els.pdfImportStatus.classList.add('hidden');
 
       stopSpeech(true);
       state.lang = lang;
       state.bookIndex = LIBRARY_DATA[lang].length - 1;
       state.chapterIndex = 0;
       renderApp();
-      showCommandToast(`Added "${title}" to your ${lang.toUpperCase()} library.`);
+      showCommandToast(`Added "${title}" (${chapters.length} chapter(s)) to your ${lang.toUpperCase()} library.`);
     });
 
     // ==========================================
