@@ -1,0 +1,2822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050b1a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="BTN3" />
+  <link id="pwaManifestLink" rel="manifest" href="" />
+  <title>BTN3 — Multilingual Voice Book Reader</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #F7F3EB;
+      --bg-surface: #EFE9DD;
+      --bg-card: #FCF9F2;
+      --text-primary: #2B2620;
+      --text-secondary: #6E6559;
+      --border-subtle: #DFD7C8;
+      --accent: #B85D3B;
+      --accent-soft: rgba(184, 93, 59, 0.14);
+      --highlight-sentence: rgba(217, 155, 67, 0.22);
+      --highlight-word: rgba(184, 93, 59, 0.32);
+    }
+
+    body[data-theme="white"] {
+      --bg-app: #FAFAFA;
+      --bg-surface: #F2F3F5;
+      --bg-card: #FFFFFF;
+      --text-primary: #1A1D21;
+      --text-secondary: #5C6470;
+      --border-subtle: #E2E5E9;
+      --accent: #2563EB;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --highlight-sentence: rgba(59, 130, 246, 0.14);
+      --highlight-word: rgba(37, 99, 235, 0.28);
+    }
+
+    body[data-theme="dark"] {
+      --bg-app: #141312;
+      --bg-surface: #1E1C1A;
+      --bg-card: #24211E;
+      --text-primary: #E8E2D9;
+      --text-secondary: #9D9488;
+      --border-subtle: #332F2A;
+      --accent: #E08256;
+      --accent-soft: rgba(224, 130, 86, 0.16);
+      --highlight-sentence: rgba(224, 130, 86, 0.16);
+      --highlight-word: rgba(224, 130, 86, 0.38);
+    }
+
+    body[data-theme="navy"] {
+      --bg-app: #050b1a;
+      --bg-surface: #0a152e;
+      --bg-card: #0f2042;
+      --text-primary: #F1F6FF;
+      --text-secondary: #93B0E0;
+      --border-subtle: #1d3566;
+      --accent: #38BDF8;
+      --accent-soft: rgba(56, 189, 248, 0.18);
+      --highlight-sentence: rgba(56, 189, 248, 0.18);
+      --highlight-word: rgba(96, 165, 250, 0.42);
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* BTN3 Blue & White Brand Styling */
+    .btn3-logo-glow {
+      filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.45));
+    }
+
+    .btn3-brand-text {
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      background: linear-gradient(180deg, #FFFFFF 35%, #BAE6FD 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn3-brand-num {
+      font-weight: 900;
+      background: linear-gradient(135deg, #38BDF8 0%, #2563EB 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .surface-panel {
+      background-color: var(--bg-surface);
+      border-color: var(--border-subtle);
+    }
+
+    .card-panel {
+      background-color: var(--bg-card);
+      border-color: var(--border-subtle);
+    }
+
+    .border-theme {
+      border-color: var(--border-subtle);
+    }
+
+    .text-muted {
+      color: var(--text-secondary);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .accent-soft-bg {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .accent-text {
+      color: var(--accent);
+    }
+
+    /* Typography styles for the book reader */
+    .reader-serif {
+      font-family: 'Lora', 'Amiri', Georgia, serif;
+    }
+
+    .reader-sans {
+      font-family: 'Inter', 'Noto Sans Arabic', sans-serif;
+    }
+
+    [dir="rtl"] .reader-serif {
+      font-family: 'Amiri', 'Lora', serif;
+      line-height: 2.05;
+    }
+
+    [dir="rtl"] .reader-sans {
+      font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+      line-height: 1.95;
+    }
+
+    /* Sentence & Word Highlighting */
+    .sentence-span {
+      border-radius: 6px;
+      padding: 2px 3px;
+      transition: background-color 0.18s ease;
+      cursor: pointer;
+    }
+
+    .sentence-span:hover {
+      background-color: var(--accent-soft);
+    }
+
+    .sentence-active {
+      background-color: var(--highlight-sentence) !important;
+      box-shadow: 0 0 0 2px var(--highlight-sentence);
+    }
+
+    .word-active {
+      background-color: var(--highlight-word);
+      border-radius: 4px;
+      padding: 0 2px;
+      font-weight: 600;
+    }
+
+    /* Custom Waveform Animation */
+    @keyframes eqBar {
+      0%, 100% { transform: scaleY(0.28); }
+      50% { transform: scaleY(1); }
+    }
+
+    .eq-bar {
+      transform-origin: bottom;
+      animation: eqBar 0.85s ease-in-out infinite;
+    }
+
+    .eq-paused .eq-bar {
+      animation: none;
+      transform: scaleY(0.25);
+    }
+
+    /* Pulse ring for mic listening */
+    @keyframes micPulse {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55); }
+      70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
+    }
+
+    .mic-listening {
+      animation: micPulse 1.4s infinite;
+    }
+
+    /* Custom range input styling */
+    input[type="range"] {
+      accent-color: var(--accent);
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-subtle);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body data-theme="navy" class="min-h-screen flex flex-col overflow-x-hidden selection:bg-sky-500/30">
+
+  <!-- Personal Owner Access & Permission Lock Screen -->
+  <div id="personalLockOverlay" class="fixed inset-0 z-50 bg-[#040917]/95 backdrop-blur-xl flex items-center justify-center p-4">
+    <div class="w-full max-w-md rounded-3xl bg-[#0a152e] border border-[#1d3566] shadow-2xl p-6 sm:p-8 text-center space-y-6 relative overflow-hidden">
+      <!-- Decorative Blue Ambient Glow -->
+      <div class="absolute -top-24 -left-24 w-48 h-48 rounded-full bg-sky-500/15 blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-48 h-48 rounded-full bg-blue-600/20 blur-3xl pointer-events-none"></div>
+
+      <!-- BTN3 Blue & White Custom Graphic Emblem -->
+      <div class="flex flex-col items-center justify-center gap-2 relative">
+        <svg class="w-16 h-16 btn3-logo-glow" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="lockShieldGrad" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#1E40AF"/>
+              <stop offset="50%" stop-color="#0284C7"/>
+              <stop offset="100%" stop-color="#38BDF8"/>
+            </linearGradient>
+            <linearGradient id="lockBookGrad" x1="16" y1="20" x2="48" y2="46" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#BAE6FD"/>
+            </linearGradient>
+          </defs>
+          <rect x="4" y="4" width="56" height="56" rx="18" fill="url(#lockShieldGrad)" fill-opacity="0.22" stroke="#38BDF8" stroke-width="2"/>
+          <!-- Open Book Pages -->
+          <path d="M16 24C21 22 27 23 32 26C37 23 43 22 48 24V44C43 42 37 43 32 46C27 43 21 42 16 44V24Z" stroke="url(#lockBookGrad)" stroke-width="2.4" stroke-linejoin="round"/>
+          <path d="M32 26V46" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+          <!-- Acoustic Sound Waves -->
+          <path d="M23 17C26 14 38 14 41 17" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M27 12.5C29 11 35 11 37 12.5" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+
+        <div class="flex items-baseline justify-center gap-0.5 text-3xl tracking-tight">
+          <span class="btn3-brand-text">BTN</span><span class="btn3-brand-num">3</span>
+        </div>
+        <p id="lockSubtitle" class="text-xs text-sky-200/80">Personal Voice Library • Owner Permission Required</p>
+      </div>
+
+      <!-- Setup Mode (First-time owner passcode creation) -->
+      <form id="lockSetupForm" class="hidden space-y-4 text-left relative">
+        <div class="p-3 rounded-2xl bg-sky-500/10 border border-sky-400/25 text-xs text-sky-100 leading-relaxed">
+          Set your personal owner passcode so nobody can open or read your books without your permission.
+        </div>
+        <div>
+          <label class="block text-xs text-sky-200/80 mb-1">Create Owner Passcode (4+ digits or password)</label>
+          <input id="setupPasscodeInput" type="password" required minlength="4" placeholder="Enter private passcode..." class="w-full px-4 py-2.5 rounded-xl bg-[#050b1a] border border-[#1d3566] text-white text-sm focus:outline-none focus:border-sky-400" />
+        </div>
+        <div>
+          <label class="block text-xs text-sky-200/80 mb-1">Personal Hint (Optional)</label>
+          <input id="setupHintInput" type="text" placeholder="e.g., My birth year + initials" class="w-full px-4 py-2 rounded-xl bg-[#050b1a] border border-[#1d3566] text-white text-xs focus:outline-none focus:border-sky-400" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
+          Activate Personal Lock & Enter BTN3
+        </button>
+      </form>
+
+      <!-- Unlock Mode (Existing owner verification) -->
+      <form id="lockUnlockForm" class="hidden space-y-4 relative">
+        <div>
+          <input id="unlockPasscodeInput" type="password" required placeholder="Enter Owner Passcode..." class="w-full px-4 py-3 rounded-xl bg-[#050b1a] border border-[#1d3566] text-white text-center text-base tracking-widest focus:outline-none focus:border-sky-400" />
+          <p id="lockErrorMsg" class="hidden text-xs text-rose-400 mt-1.5 font-medium">Access denied. Owner permission required.</p>
+          <p id="lockHintDisplay" class="hidden text-[11px] text-sky-300/70 mt-1"></p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-gradient-to-r from-blue-600 to-sky-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 hover:opacity-95 transition">
+          Unlock BTN3
+        </button>
+        <div class="flex items-center justify-between pt-2 border-t border-[#1d3566] text-[11px] text-sky-300/75">
+          <button type="button" id="requestPermissionBtn" class="hover:text-white underline">Request Guest Permission</button>
+          <button type="button" id="resetOwnerPasscodeBtn" class="hover:text-rose-300">Reset Passcode</button>
+        </div>
+        <div id="guestRequestBanner" class="hidden p-2.5 rounded-xl bg-amber-500/15 border border-amber-400/30 text-[11px] text-amber-200">
+          Permission request logged. Only the owner of BTN3 can enter the passcode above to grant access.
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header & Command Bar -->
+  <header class="sticky top-0 z-30 surface-panel border-b backdrop-blur-md bg-opacity-95 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      
+      <!-- Left: Brand + Sidebar Toggle -->
+      <div class="flex items-center gap-2.5">
+        <button id="toggleSidebarBtn" class="p-2 rounded-xl border border-theme hover:opacity-80 transition" title="Toggle Chapters">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2 select-none">
+          <!-- Custom Blue & White SVG Brand Graphic -->
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-900 via-blue-700 to-sky-500 p-[1.5px] shadow-md shadow-sky-500/20 btn3-logo-glow">
+            <div class="w-full h-full rounded-[10px] bg-[#060f24] flex items-center justify-center">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none">
+                <path d="M3 6.5C6 5.5 9.5 6 12 7.8C14.5 6 18 5.5 21 6.5V18.5C18 17.5 14.5 18 12 19.8C9.5 18 6 17.5 3 18.5V6.5Z" stroke="#FFFFFF" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M12 7.8V19.8" stroke="#38BDF8" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M7.5 3.5C9.5 2.2 14.5 2.2 16.5 3.5" stroke="#38BDF8" stroke-width="1.7" stroke-linecap="round"/>
+              </svg>
+            </div>
+          </div>
+          <div class="flex items-baseline tracking-tight text-lg sm:text-xl">
+            <span class="btn3-brand-text">BTN</span><span class="btn3-brand-num">3</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Center: Voice & Text Command Bar -->
+      <div class="order-3 md:order-2 w-full md:w-auto md:flex-1 md:max-w-xl">
+        <form id="commandForm" class="relative flex items-center">
+          <button type="button" id="micCommandBtn" class="absolute left-2 p-1.5 rounded-lg text-muted hover:text-red-600 transition flex items-center justify-center" title="Voice Command (TR / EN / AR)">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+            </svg>
+          </button>
+          <input
+            id="commandInput"
+            type="text"
+            dir="auto"
+            placeholder='Command: "Read chapter 2", "Bölüm 2’yi oku", "اقرأ الفصل الثاني"...'
+            class="w-full pl-10 pr-24 py-2 text-xs sm:text-sm rounded-xl card-panel border border-theme focus:outline-none focus:ring-2 focus:ring-amber-500/40 transition"
+          />
+          <div class="absolute right-1.5 flex items-center gap-1">
+            <button type="button" id="openGuideBtn" class="p-1.5 rounded-lg text-muted hover:opacity-80 text-xs font-semibold" title="Command Guide">
+              ?
+            </button>
+            <button type="submit" class="px-2.5 py-1 rounded-lg accent-bg text-xs font-medium hover:opacity-90 transition">
+              Run
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Right: Language Switcher & Appearance Controls -->
+      <div class="order-2 md:order-3 flex items-center gap-1.5 sm:gap-2">
+        <!-- Language Pills -->
+        <div class="flex items-center p-0.5 rounded-xl card-panel border border-theme text-xs font-medium">
+          <button data-lang="en" class="lang-btn px-2.5 py-1 rounded-lg transition">EN</button>
+          <button data-lang="tr" class="lang-btn px-2.5 py-1 rounded-lg transition">TR</button>
+          <button data-lang="ar" class="lang-btn px-2.5 py-1 rounded-lg transition">عربي</button>
+        </div>
+
+        <!-- Scan Book Page / Photo OCR Button -->
+        <button id="openPhotoScanBtn" class="p-2 rounded-xl card-panel border border-theme hover:border-sky-400 transition text-xs font-medium flex items-center gap-1.5 text-sky-300" title="Read from Book Photo or Page Image">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+          <span class="hidden lg:inline" id="lblScanPhoto">Scan Page</span>
+        </button>
+
+        <!-- Custom Book / Import Button -->
+        <button id="openCustomBookBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-medium flex items-center gap-1" title="Import or Paste Book">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          <span class="hidden lg:inline" id="lblAddBook">Add Book</span>
+        </button>
+
+        <!-- Reader Settings Toggle -->
+        <button id="toggleSettingsBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Typography & Theme">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+        </button>
+
+        <!-- Lock Personal App Button -->
+        <button id="lockAppNowBtn" class="p-2 rounded-xl card-panel border border-theme hover:border-sky-400 text-sky-400 transition" title="Lock BTN3 (Owner Privacy)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </button>
+
+        <!-- Mobile Install / Add to Home Screen Button -->
+        <button id="mobileInstallBtn" class="p-2 rounded-xl card-panel border border-theme hover:border-sky-400 text-sky-300 transition" title="Put BTN3 on Mobile Home Screen">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Command Feedback Toast Banner -->
+    <div id="commandToast" class="hidden max-w-7xl mx-auto mt-2 px-3 py-1.5 rounded-xl accent-soft-bg text-xs font-medium flex items-center justify-between">
+      <span id="commandToastText"></span>
+      <button onclick="document.getElementById('commandToast').classList.add('hidden')" class="opacity-70 hover:opacity-100 ml-3">&times;</button>
+    </div>
+  </header>
+
+  <!-- Typography & Theme Popover Drawer -->
+  <div id="settingsPopover" class="hidden fixed right-4 top-16 z-40 w-72 card-panel border border-theme rounded-2xl shadow-xl p-4 space-y-4">
+    <div class="flex items-center justify-between">
+      <span class="text-xs font-bold uppercase tracking-wider text-muted" id="lblAppearance">Reading Appearance</span>
+      <button id="closeSettingsBtn" class="text-muted hover:opacity-80 text-sm">&times;</button>
+    </div>
+
+    <!-- Theme Switcher -->
+    <div>
+      <label class="block text-xs text-muted mb-1.5" id="lblTheme">Paper Theme</label>
+      <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+        <button data-theme-choice="navy" class="theme-btn py-2 rounded-xl border border-sky-400/50 bg-[#0a152e] text-[#F1F6FF]">Deep Blue</button>
+        <button data-theme-choice="cream" class="theme-btn py-2 rounded-xl border border-theme bg-[#F7F3EB] text-[#2B2620]">Cream</button>
+        <button data-theme-choice="white" class="theme-btn py-2 rounded-xl border border-theme bg-white text-[#1A1D21]">White</button>
+        <button data-theme-choice="dark" class="theme-btn py-2 rounded-xl border border-theme bg-[#1E1C1A] text-[#E8E2D9]">Night</button>
+      </div>
+    </div>
+
+    <!-- Font Family -->
+    <div>
+      <label class="block text-xs text-muted mb-1.5" id="lblFont">Typeface</label>
+      <div class="grid grid-cols-2 gap-2 text-xs font-medium">
+        <button data-font-choice="serif" class="font-btn py-1.5 rounded-xl border border-theme reader-serif">Serif Editorial</button>
+        <button data-font-choice="sans" class="font-btn py-1.5 rounded-xl border border-theme reader-sans">Clean Sans</button>
+      </div>
+    </div>
+
+    <!-- Font Size -->
+    <div>
+      <div class="flex justify-between text-xs text-muted mb-1">
+        <span id="lblFontSize">Text Size</span>
+        <span id="fontSizeValue">19px</span>
+      </div>
+      <input id="fontSizeSlider" type="range" min="15" max="28" value="19" class="w-full cursor-pointer" />
+    </div>
+  </div>
+
+  <!-- Main Workspace Layout -->
+  <div id="workspaceContainer" class="flex-1 max-w-7xl w-full mx-auto flex relative">
+    
+    <!-- Collapsible Sidebar: Books & Table of Contents -->
+    <aside id="sidebarDrawer" class="w-72 shrink-0 surface-panel border-e border-theme p-4 flex flex-col gap-5 transition-all duration-200 max-md:fixed max-md:inset-y-0 max-md:z-30 max-md:pt-20 max-md:shadow-2xl">
+      
+      <!-- Book Library Selector -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-muted" id="lblLibrary">Library</h2>
+          <span id="dirBadge" class="text-[10px] px-2 py-0.5 rounded-full accent-soft-bg font-semibold">LTR</span>
+        </div>
+        <div id="bookList" class="space-y-1.5">
+          <!-- Populated via JS -->
+        </div>
+      </div>
+
+      <!-- Chapters List -->
+      <div class="flex-1 overflow-y-auto">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-muted mb-2" id="lblChapters">Chapters</h2>
+        <nav id="chapterList" class="space-y-1">
+          <!-- Populated via JS -->
+        </nav>
+      </div>
+
+      <!-- Quick Voice Status Card -->
+      <div class="p-3 rounded-xl card-panel border border-theme text-xs space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="font-semibold" id="lblVoiceStatusTitle">TTS Engine</span>
+          <span id="voiceAvailabilityBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-700 dark:text-emerald-400">Ready</span>
+        </div>
+        <p id="voiceAvailabilityNote" class="text-muted text-[11px] leading-relaxed">
+          System voices synced.
+        </p>
+      </div>
+    </aside>
+
+    <!-- Main Book Reading Canvas -->
+    <main class="flex-1 px-4 sm:px-8 lg:px-14 py-6 sm:py-10 pb-36 max-w-4xl mx-auto w-full">
+      
+      <!-- Book Header Metadata -->
+      <div class="mb-8 pb-6 border-b border-theme">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <span id="bookCategoryBadge" class="text-xs font-semibold uppercase tracking-wider accent-text">Classic Literature</span>
+          <span id="readingTimeBadge" class="text-xs text-muted">~4 min read</span>
+        </div>
+        <h1 id="bookTitle" class="text-2xl sm:text-4xl font-bold tracking-tight mb-2 reader-serif">Book Title</h1>
+        <p id="bookAuthor" class="text-sm sm:text-base text-muted">Author Name</p>
+      </div>
+
+      <!-- Chapter Title & Quick Chapter Action -->
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+        <h2 id="chapterHeading" class="text-xl sm:text-2xl font-semibold reader-serif">Chapter 1</h2>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Arabic Grammatical Tashkeel Controls (Visible when Arabic is active) -->
+          <div id="arabicTashkeelToolbar" class="hidden flex items-center gap-1.5">
+            <button id="autoVocalizeChapterBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme text-xs font-semibold hover:opacity-85 transition flex items-center gap-1.5" title="Add full grammatical Tashkeel (الإعراب) to this chapter">
+              <span>تشكيل إعرابي</span>
+              <span id="vocalizeSpinner" class="hidden w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+            </button>
+            <button id="toggleTashkeelVisualBtn" class="px-2.5 py-1.5 rounded-xl card-panel border border-theme text-xs font-medium hover:opacity-85 transition" title="Show or hide diacritics visually while keeping grammatical pronunciation">
+              إظهار الحركات
+            </button>
+          </div>
+          <button id="readChapterBtn" class="px-3.5 py-1.5 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-85 transition flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+            <span id="lblReadThisChapter">Read Chapter</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Interactive Reader Content Container -->
+      <article id="readerContent" class="reader-serif space-y-5 text-[19px] leading-relaxed select-text">
+        <!-- Sentences & paragraphs rendered dynamically -->
+      </article>
+
+      <!-- Bottom Chapter Navigation -->
+      <div class="mt-12 pt-6 border-t border-theme flex items-center justify-between gap-4">
+        <button id="prevChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs sm:text-sm font-medium hover:opacity-80 disabled:opacity-40 transition">
+          &larr; Previous
+        </button>
+        <span id="chapterProgressText" class="text-xs text-muted font-medium">Chapter 1 of 3</span>
+        <button id="nextChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs sm:text-sm font-medium hover:opacity-80 disabled:opacity-40 transition">
+          Next &rarr;
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Floating Selection Action Pill ("Read Selection") -->
+  <div id="selectionPopover" class="hidden fixed z-50 transform -translate-x-1/2 -translate-y-full pb-2 pointer-events-auto">
+    <button id="readSelectionBtn" class="px-3.5 py-2 rounded-full accent-bg shadow-lg text-xs font-semibold flex items-center gap-1.5 hover:scale-105 transition">
+      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
+        <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" />
+      </svg>
+      <span id="lblReadSelection">Read Selection</span>
+    </button>
+  </div>
+
+  <!-- Sticky Bottom Audio Player Dock -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 surface-panel border-t border-theme backdrop-blur-md bg-opacity-95 px-3 sm:px-6 py-2.5 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-col gap-2">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        
+        <!-- Left: Visualizer + Current Reading Status -->
+        <div class="flex items-center gap-3 min-w-[170px] flex-1">
+          <div id="waveformBox" class="eq-paused flex items-end gap-0.5 h-6 w-7 p-1 rounded-lg accent-soft-bg shrink-0">
+            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.0s"></span>
+            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.2s"></span>
+            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.4s"></span>
+            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.15s"></span>
+          </div>
+          <div class="truncate">
+            <div id="playerStatusTitle" class="text-xs sm:text-sm font-semibold truncate">Ready to read</div>
+            <div id="playerStatusSub" class="text-[11px] text-muted truncate">Click Play, highlight text, or issue a command</div>
+          </div>
+        </div>
+
+        <!-- Center: Transport Controls -->
+        <div class="flex items-center gap-2">
+          <button id="prevSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Previous Sentence">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+          </button>
+
+          <button id="playPauseBtn" class="px-4 py-2 rounded-xl accent-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm hover:opacity-90 transition">
+            <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
+            </svg>
+            <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
+              <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
+            </svg>
+            <span id="playPauseLabel">Play</span>
+          </button>
+
+          <button id="stopBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Stop">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+              <rect x="5" y="5" width="10" height="10" rx="1.5" />
+            </svg>
+          </button>
+
+          <button id="nextSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Next Sentence">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <!-- Voice Studio Drawer Toggle (Mobile & Desktop) -->
+          <button id="toggleVoiceStudioBtn" class="px-3 py-2 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold flex items-center gap-1.5 transition" title="Voice Options, Bass Tone & Extreme Speed">
+            <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+            </svg>
+            <span>Voice & Bass</span>
+          </button>
+        </div>
+
+        <!-- Right: Quick Voice Selector & Speed Readout -->
+        <div class="hidden md:flex items-center gap-2.5 flex-1 justify-end">
+          <select id="voiceSelect" class="max-w-[230px] text-xs px-2.5 py-1.5 rounded-xl card-panel border border-theme focus:outline-none truncate" title="Choose AI Studio or System Voice">
+            <option value="ai:Orus">Studio AI • Orus (Deep Bass)</option>
+          </select>
+
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="text-muted">Speed</span>
+            <input id="rateSlider" type="range" min="0.25" max="3.50" step="0.05" value="0.90" class="w-24 cursor-pointer" />
+            <span id="rateValue" class="font-bold accent-text w-11 text-right">0.90x</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Expandable Voice Studio Bar: AI Neural Voices + System Voices, Bass Presets, Pitch Depth & Extreme Speed -->
+      <div id="voiceStudioPanel" class="hidden pt-2.5 border-t border-theme grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        
+        <!-- Column 1: AI Studio Neural Voices & System Voices -->
+        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold accent-text">Voice Engine (AI Neural + OS)</span>
+            <label class="flex items-center gap-1.5 text-[11px] text-muted cursor-pointer">
+              <input id="showAllVoicesCheckbox" type="checkbox" class="rounded accent-sky-500" />
+              <span>Include all OS voices</span>
+            </label>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <select id="voiceSelectStudio" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg surface-panel border border-theme truncate"></select>
+            <button id="testVoiceBtn" type="button" class="px-2.5 py-1.5 rounded-lg accent-soft-bg font-semibold hover:opacity-85 transition shrink-0">
+              Test
+            </button>
+          </div>
+        </div>
+
+        <!-- Column 2: Bass & Vocal Depth Presets + Pitch & Volume Sliders -->
+        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold accent-text">Bass & Vocal Depth</span>
+            <div class="flex items-center gap-1">
+              <button type="button" data-tone-preset="deep-bass" class="tone-preset-btn px-2 py-0.5 rounded-md accent-bg font-semibold text-[11px]">Deep Bass</button>
+              <button type="button" data-tone-preset="baritone" class="tone-preset-btn px-2 py-0.5 rounded-md surface-panel border border-theme text-[11px]">Baritone</button>
+              <button type="button" data-tone-preset="natural" class="tone-preset-btn px-2 py-0.5 rounded-md surface-panel border border-theme text-[11px]">Natural</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+            <div class="flex items-center gap-1.5">
+              <span class="text-muted text-[11px] shrink-0">Bass/Pitch</span>
+              <input id="pitchSlider" type="range" min="0.40" max="1.40" step="0.02" value="0.72" class="w-full cursor-pointer" />
+              <span id="pitchValue" class="font-semibold w-8 text-right">0.72</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-muted text-[11px] shrink-0">Gain</span>
+              <input id="volumeSlider" type="range" min="0.5" max="1.0" step="0.05" value="1.0" class="w-full cursor-pointer" />
+              <span id="volumeValue" class="font-semibold w-9 text-right">100%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 3: Extreme Speed Control (0.25x - 3.50x) -->
+        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-semibold accent-text">Extreme Speed (0.25x – 3.50x)</span>
+            <span id="rateValueStudio" class="font-bold">0.90x</span>
+          </div>
+          <input id="rateSliderStudio" type="range" min="0.25" max="3.50" step="0.05" value="0.90" class="w-full cursor-pointer" />
+          <div class="flex items-center justify-between gap-1 text-[10px]">
+            <button type="button" data-speed-jump="0.30" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.3x</button>
+            <button type="button" data-speed-jump="0.60" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.6x</button>
+            <button type="button" data-speed-jump="0.90" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.9x</button>
+            <button type="button" data-speed-jump="1.25" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">1.25x</button>
+            <button type="button" data-speed-jump="2.00" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">2.0x</button>
+            <button type="button" data-speed-jump="3.50" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">3.5x</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: Voice & Text Command Guide -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-lg font-bold">Multilingual Command Guide</h3>
+          <p class="text-xs text-muted">Type or speak commands in English, Turkish, or Arabic</p>
+        </div>
+        <button id="closeGuideBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+        <!-- English -->
+        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-2">
+          <div class="font-bold accent-text uppercase tracking-wider">English</div>
+          <ul class="space-y-1.5 text-muted">
+            <li><strong class="text-[var(--text-primary)]">"Read chapter 2"</strong> — Jump & read</li>
+            <li><strong class="text-[var(--text-primary)]">"Read selection"</strong> — Read highlighted text</li>
+            <li><strong class="text-[var(--text-primary)]">"Pause" / "Resume"</strong> — Playback control</li>
+            <li><strong class="text-[var(--text-primary)]">"Speed up" / "Slow down"</strong> — Adjust rate</li>
+            <li><strong class="text-[var(--text-primary)]">"Switch to Turkish"</strong> — Change language</li>
+          </ul>
+        </div>
+
+        <!-- Turkish -->
+        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-2">
+          <div class="font-bold accent-text uppercase tracking-wider">Türkçe</div>
+          <ul class="space-y-1.5 text-muted">
+            <li><strong class="text-[var(--text-primary)]">"Bölüm 2'yi oku"</strong> — Bölüme geç ve oku</li>
+            <li><strong class="text-[var(--text-primary)]">"Seçili yeri oku"</strong> — Seçilen metni oku</li>
+            <li><strong class="text-[var(--text-primary)]">"Duraklat" / "Devam et"</strong> — Oynatma</li>
+            <li><strong class="text-[var(--text-primary)]">"Hızlandır" / "Yavaşlat"</strong> — Okuma hızı</li>
+            <li><strong class="text-[var(--text-primary)]">"Arapça'ya geç"</strong> — Dil değiştir</li>
+          </ul>
+        </div>
+
+        <!-- Arabic -->
+        <div dir="rtl" class="p-3.5 rounded-xl surface-panel border border-theme space-y-2 text-right">
+          <div class="font-bold accent-text">العربية</div>
+          <ul class="space-y-1.5 text-muted">
+            <li><strong class="text-[var(--text-primary)]">"اقرأ الفصل الثاني"</strong> — قراءة الفصل</li>
+            <li><strong class="text-[var(--text-primary)]">"اقرأ المحدد"</strong> — قراءة النص المظلل</li>
+            <li><strong class="text-[var(--text-primary)]">"توقف" / "استمر"</strong> — التحكم بالصوت</li>
+            <li><strong class="text-[var(--text-primary)]">"أسرع" / "أبطأ"</strong> — سرعة القراءة</li>
+            <li><strong class="text-[var(--text-primary)]">"انتقل إلى الإنجليزية"</strong> — تغيير اللغة</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="p-3 rounded-xl accent-soft-bg text-xs flex items-center justify-between">
+        <span>Tip: You can also click any sentence directly in the book to start reading from that exact point, or highlight any phrase with your cursor.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: How to Install BTN3 on Phone & Computer -->
+  <div id="installHelpModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 text-xs sm:text-sm">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">How to Install BTN3</h3>
+          <p class="text-xs text-muted">Put BTN3 on your phone home screen or save it as a standalone app</p>
+        </div>
+        <button id="closeInstallHelpBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
+          <div class="font-bold accent-text">1. iPhone / iPad (Safari)</div>
+          <p class="text-muted leading-relaxed">Open BTN3 in <strong class="text-[var(--text-primary)]">Safari</strong>, tap the <strong class="text-[var(--text-primary)]">Share</strong> icon (square with arrow up), scroll down, and tap <strong class="text-[var(--text-primary)]">Add to Home Screen</strong>.</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
+          <div class="font-bold accent-text">2. Android (Chrome / Edge / Samsung Internet)</div>
+          <p class="text-muted leading-relaxed">Tap the <strong class="text-[var(--text-primary)]">⋮ menu</strong> in the top-right corner and select <strong class="text-[var(--text-primary)]">Install app</strong> or <strong class="text-[var(--text-primary)]">Add to Home screen</strong> (or tap the button below if shown).</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
+          <div class="font-bold accent-text">3. Keep Your Own Copy (Export HTML File)</div>
+          <p class="text-muted leading-relaxed">In the code editor on the right, you can copy or download <strong class="text-[var(--text-primary)]">index.html</strong> and host it on GitHub Pages, Netlify, or your local server so it stays available anytime.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" id="downloadHtmlFileBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs font-semibold hover:border-sky-400 transition">
+          Download index.html
+        </button>
+        <div class="flex items-center gap-2">
+          <button type="button" id="triggerNativeInstallBtn" class="hidden px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
+            Install App Now
+          </button>
+          <button type="button" id="doneInstallHelpBtn" class="px-4 py-2 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
+            Got It
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Import / Paste Custom Book -->
+  <div id="customBookModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <h3 class="text-lg font-bold">Add Custom Book or Text</h3>
+        <button id="closeCustomBookBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <form id="customBookForm" class="space-y-3 text-xs sm:text-sm">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-muted mb-1">Book Title</label>
+            <input id="customTitleInput" type="text" required placeholder="e.g., My Notes or Story" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
+          </div>
+          <div>
+            <label class="block text-xs text-muted mb-1">Language & Direction</label>
+            <select id="customLangSelect" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme">
+              <option value="en">English (LTR)</option>
+              <option value="tr">Türkçe (LTR)</option>
+              <option value="ar">العربية (RTL)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-muted">Content (Separate chapters with <code>### Chapter Title</code>)</label>
+            <div class="flex items-center gap-3">
+              <button type="button" id="modalVocalizeBtn" class="hidden accent-text text-xs font-semibold hover:underline flex items-center gap-1">
+                <span>✨ تشكيل إعرابي تلقائي (Auto-Tashkeel)</span>
+              </button>
+              <label class="cursor-pointer accent-text text-xs font-semibold hover:underline">
+                Upload .txt file
+                <input id="txtFileInput" type="file" accept=".txt" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="### Chapter 1: Beginning&#10;Paste your text here. Separate paragraphs with blank lines..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" id="cancelCustomBookBtn" class="px-4 py-2 rounded-xl border border-theme text-xs font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Save to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Scan Book Page / Photo of Writing (OCR to Voice) -->
+  <div id="photoScanModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <span class="accent-text">📷</span>
+            <span>Read from Book Page or Photo of Writing</span>
+          </h3>
+          <p class="text-xs text-muted">Upload a photo or take a picture of any page when your eyes are tired—BTN3 will extract and read it aloud.</p>
+        </div>
+        <button id="closePhotoScanBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <div>
+          <label class="block text-muted mb-1">Language of the Page</label>
+          <select id="photoLangSelect" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme">
+            <option value="auto">Auto-Detect (EN / TR / AR)</option>
+            <option value="tr">Türkçe (Turkish)</option>
+            <option value="ar">العربية (Arabic + Auto I'rab)</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-muted mb-1">Book / Chapter Title (Optional)</label>
+          <input id="photoTitleInput" type="text" placeholder="e.g., Page 42 — Scanned Notes" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
+        </div>
+      </div>
+
+      <!-- Image Upload / Camera Dropzone -->
+      <div class="border-2 border-dashed border-theme rounded-2xl p-4 text-center space-y-3 surface-panel">
+        <input id="photoFileInput" type="file" accept="image/*" capture="environment" class="hidden" />
+        <div id="photoPreviewContainer" class="hidden max-h-52 overflow-hidden rounded-xl border border-theme mx-auto">
+          <img id="photoPreviewImg" alt="Scanned page preview" class="max-h-52 w-auto mx-auto object-contain" />
+        </div>
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button type="button" id="choosePhotoBtn" class="px-4 py-2 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
+            Choose Photo / Take Picture
+          </button>
+          <button type="button" id="extractPhotoTextBtn" disabled class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold disabled:opacity-40 hover:opacity-90 transition flex items-center gap-1.5">
+            <span>Extract & Prepare Text</span>
+            <span id="photoExtractSpinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </button>
+        </div>
+        <p id="photoStatusNote" class="text-[11px] text-muted">Supports printed books, clear handwriting, screenshots, and multi-column pages in Turkish, Arabic, and English.</p>
+      </div>
+
+      <!-- Extracted Text Review & Direct Read / Add to Library -->
+      <div id="extractedResultBox" class="hidden space-y-3">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-semibold accent-text">Extracted Text (Editable)</label>
+          <span id="detectedLangBadge" class="text-[11px] px-2 py-0.5 rounded-full accent-soft-bg font-medium">Ready</span>
+        </div>
+        <textarea id="extractedTextArea" rows="6" dir="auto" class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
+        <div class="flex flex-wrap justify-end gap-2">
+          <button type="button" id="readExtractedNowBtn" class="px-4 py-2 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
+            ▶ Read Aloud Immediately
+          </button>
+          <button type="button" id="saveExtractedToBookBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
+            Open in Reader & Read
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * BTN3 — Multi-Language Voice Book Reader
+     * Supports English (LTR), Turkish (LTR with enhanced clarity), and Arabic (RTL with full grammatical I'rab / Tashkeel)
+     */
+
+    // ==========================================
+    // 1. SAMPLE LIBRARY DATA (EN, TR, AR)
+    // ==========================================
+    const LIBRARY_DATA = {
+      en: [
+        {
+          id: 'en-clockmaker',
+          lang: 'en',
+          dir: 'ltr',
+          category: 'Philosophical Fiction',
+          title: 'The Clockmaker of Alexandria',
+          author: 'Julian Vance',
+          chapters: [
+            {
+              title: 'Chapter 1: Gears of Brass and Salt',
+              paragraphs: [
+                'Along the eastern harbor of Alexandria, where the Mediterranean wind carried the scent of roasted coffee and sea salt, Master Idris kept a workshop filled with ticking brass instruments.',
+                'Unlike ordinary horologists who measured only the passing of hours, Idris crafted astrolabes and water clocks designed to capture the rhythm of human memory. Every pendulum swung with a patient, deliberate cadence.',
+                'One autumn morning, a young cartographer arrived carrying a tarnished silver compass whose needle refused to point north. Instead, it spun gently whenever someone spoke a forgotten story.'
+              ]
+            },
+            {
+              title: 'Chapter 2: The Library of Unwritten Maps',
+              paragraphs: [
+                'Together they climbed the spiral stone staircase above the workshop, where parchment scrolls rested beside glass prisms that scattered sunlight into amber ribbons across the floor.',
+                'Idris explained that cities exist twice: first in stone and mortar, and second in the voices of those who remember their streets. When a language fades, an entire neighborhood vanishes from the map.',
+                'By synchronizing the silver compass with the great water clock, they discovered a hidden meridian leading toward the ancient lighthouse ruins.'
+              ]
+            },
+            {
+              title: 'Chapter 3: Echoes Across the Harbor',
+              paragraphs: [
+                'At twilight, the harbor bells chimed in harmony with the brass pendulums inside the tower. Ships returning from distant ports navigated by the warm lantern glowing in Idris’s upper window.',
+                'The cartographer opened her leather journal and began transcribing the spoken histories of sailors, merchants, and poets so that no voice would ever be lost to the tide.'
+              ]
+            }
+          ]
+        }
+      ],
+      tr: [
+        {
+          id: 'tr-bosphorus',
+          lang: 'tr',
+          dir: 'ltr',
+          category: 'Edebiyat & Anlatı',
+          title: 'Boğaz’ın Sessiz Sahafı',
+          author: 'Selim Karahan',
+          chapters: [
+            {
+              title: 'Bölüm 1: Kuzguncuk’ta Yağmurlu Bir Sabah',
+              paragraphs: [
+                'İstanbul Boğazı’nın üzerinde ince bir sonbahar sisi süzülürken, Kuzguncuk’un dar taş sokağındaki eski sahaf dükkanının ahşap kepenkleri yavaşça aralandı.',
+                'İçeride sedir ağacından yapılmış raflar, yüzyıllık el yazmaları, sararmış haritalar ve kenarlarına kurşun kalemle notlar düşülmüş romanlarla doluydu. Her kitabın sayfaları arasında başka bir mevsimin kokusu saklıydı.',
+                'Dükkanın sahibi Arif Bey, pirinç demlikten taze demlenmiş çayını doldururken kapının üzerindeki küçük gümüş çıngırak neşeyle çaldı.'
+              ]
+            },
+            {
+              title: 'Bölüm 2: Kayıp Sayfaların İzinde',
+              paragraphs: [
+                'İçeri giren genç müzisyen, dedesinden kalan eski bir keman kutusunun içinden çıkan yarım kalmış bir güfte defterini masanın üzerine bıraktı. Defterin son üç sayfası özenle kesilmişti.',
+                'Arif Bey büyütecini çıkarıp mürekkebin rengini inceledi. Bu lacivert mürekkep, yalnızca eski Galata katiplerinin kullandığı özel bir karışımdı ve izi Üsküdar’daki eski bir kütüphaneye uzanıyordu.',
+                'İkili, vapur düdüklerinin eşliğinde karşı kıyıya geçmeye karar verdi; çünkü her eksik hikaye tamamlanmayı beklerdi.'
+              ]
+            },
+            {
+              title: 'Bölüm 3: Deniz Fenerinin Altındaki Melodi',
+              paragraphs: [
+                'Akşam güneşi Kız Kulesi’nin ardında kızıl bir iz bırakırken, kayıp sayfalar eski bir deniz fenerinin taş mahzeninde bulundu.',
+                'Genç müzisyen kemanını omzuna yasladı ve yüzyıl sonra ilk kez o yarım kalmış melodi Boğaz’ın serin sularında yankılandı.'
+              ]
+            }
+          ]
+        }
+      ],
+      ar: [
+        {
+          id: 'ar-andalus',
+          lang: 'ar',
+          dir: 'rtl',
+          category: 'الأدبُ الكلاسيكيُّ المَشكُول',
+          title: 'حِكَايَاتُ الوَرَّاقِ فِي قُرْطُبَةَ',
+          author: 'طَارِقُ المَنْصُورِ',
+          chapters: [
+            {
+              title: 'الفَصْلُ الأَوَّلُ: حِبْرُ الزَّعْفَرَانِ وَرَائِحَةُ الوَرَقِ',
+              paragraphs: [
+                'فِي زُقَاقٍ هَادِئٍ قُرْبَ الجَامِعِ الكَبِيرِ فِي قُرْطُبَةَ، كَانَ الوَرَّاقُ زَيْدٌ يَفْتَحُ دُكَّانَهُ الصَّغِيرَ مَعَ خُيُوطِ الفَجْرِ الأُولَى، حَيْثُ تَتَرَاقَصُ أَشِعَّةُ الشَّمْسِ الذَّهَبِيَّةُ فَوْقَ رُفُوفِ المَخْطُوطَاتِ العَتِيقَةِ.',
+                'لَمْ يَكُنْ زَيْدٌ مُجَرَّدَ بَائِعٍ لِلْكُتُبِ، بَلْ كَانَ حَارِسًا لِلذَّاكِرَةِ، يُرَمِّمُ الصَّفَحَاتِ المُمَزَّقَةَ بِعِنَايَةٍ فَائِقَةٍ، وَيَصْنَعُ الحِبْرَ مِنْ مَسْحُوقِ اللَّازَوَرْدِ وَمَاءِ الوَرْدِ وَالزَّعْفَرَانِ.',
+                'ذَاتَ صَبَاحٍ رَبِيعِيٍّ، دَخَلَتْ عَلَيْهِ رَحَّالَةٌ شَابَّةٌ تَحْمِلُ أَسْطُرْلَابًا نُحَاسِيًّا مَنْقُوشًا بِعِبَارَاتٍ غَامِضَةٍ، تَبْحَثُ عَنْ كِتَابٍ مَفْقُودٍ يَصِفُ النُّجُومَ الَّتِي تُرْشِدُ المُسَافِرِينَ فِي الصَّحْرَاءِ.'
+              ]
+            },
+            {
+              title: 'الفَصْلُ الثَّانِي: قُبَّةُ النُّجُومِ وَالحَدِيقَةُ المُعَلَّقَةُ',
+              paragraphs: [
+                'قَادَهَا زَيْدٌ عَبْرَ فِنَاءٍ تَتَوَسَّطُهُ نَافُورَةٌ رُخَامِيَّةٌ تَتَدَفَّقُ مِنْهَا المِيَاهُ العَذْبَةُ، إِلَى مَكْتَبَةٍ سِرِّيَّةٍ تَضُمُّ خَرَائِطَ السَّمَاءِ الَّتِي رَسَمَهَا الفَلَكِيُّونَ الأَوَائِلُ.',
+                'قَالَ زَيْدٌ بِهُدُوءٍ: إِنَّ الكُتُبَ تُشْبِهُ النُّجُومَ فِي السَّمَاءِ؛ قَدْ يَغِيبُ ضَوْءُ بَعْضِهَا خَلْفَ السَّحَابِ، لَكِنَّهَا تَظَلُّ تُرْشِدُ مَنْ يَتَأَمَّلُهَا بِصَبْرٍ وَحِكْمَةٍ.',
+                'وَبَيْنَمَا كَانَا يُقَلِّبَانِ صَفَحَاتِ المَخْطُوطِ الفَلَكِيِّ، تَطَابَقَتْ نُقُوشُ الأَسْطُرْلَابِ النُّحَاسِيِّ مَعَ رَسْمٍ قَدِيمٍ لِكَوْكَبَةِ الثُّرَيَّا.'
+              ]
+            },
+            {
+              title: 'الفَصْلُ الثَّالِثُ: رِسَالَةٌ إِلَى الأَجْيَالِ القَادِمَةِ',
+              paragraphs: [
+                'عِنْدَمَا حَلَّ المَسَاءُ وَأُضِيئَتِ القَنَادِيلُ فِي أَرْجَاءِ المَدِينَةِ، جَلَسَتِ الرَّحَّالَةُ تُدَوِّنُ مَا اكْتَشَفَتْهُ بِخَطٍّ أَنْدَلُسِيٍّ جَمِيلٍ لِتُضِيفَ فَصْلًا جَدِيدًا إِلَى المَكْتَبَةِ.',
+                'وَهَكَذَا بَقِيَتِ الكَلِمَاتُ حَيَّةً تَتَنَاقَلُهَا الأَلْسُنُ جِيلًا بَعْدَ جِيلٍ، كَأَنَّهَا نَهْرٌ لَا يَنْضَبُ مِنَ المَعْرِفَةِ وَالنُّورِ.'
+              ]
+            }
+          ]
+        }
+      ]
+    };
+
+    // ==========================================
+    // 2. UI LOCALIZATION LABELS
+    // ==========================================
+    const UI_STRINGS = {
+      en: {
+        library: 'Library',
+        chapters: 'Chapters',
+        addBook: 'Add Book',
+        scanPhoto: 'Scan Page',
+        readChapter: 'Read Chapter',
+        readSelection: 'Read Selection',
+        play: 'Play',
+        pause: 'Pause',
+        ready: 'Ready to read',
+        readySub: 'Click Play, highlight text, or issue a command',
+        prev: '← Previous',
+        next: 'Next →',
+        chapterOf: (c, t) => `Chapter ${c} of ${t}`,
+        placeholder: 'Command: "Read chapter 2", "Read selection", "Pause"...',
+        appearance: 'Reading Appearance',
+        theme: 'Paper Theme',
+        font: 'Typeface',
+        fontSize: 'Text Size',
+        ttsTitle: 'TTS Engine'
+      },
+      tr: {
+        library: 'Kütüphane',
+        chapters: 'Bölümler',
+        addBook: 'Kitap Ekle',
+        scanPhoto: 'Sayfa Tara',
+        readChapter: 'Bölümü Oku',
+        readSelection: 'Seçili Yeri Oku',
+        play: 'Oku',
+        pause: 'Duraklat',
+        ready: 'Okumaya hazır',
+        readySub: 'Oynat’a basın, metin seçin veya sesli komut verin',
+        prev: '← Önceki',
+        next: 'Sonraki →',
+        chapterOf: (c, t) => `Bölüm ${c} / ${t}`,
+        placeholder: 'Komut: "Bölüm 2\'yi oku", "Seçili yeri oku", "Duraklat"...',
+        appearance: 'Okuma Görünümü',
+        theme: 'Sayfa Teması',
+        font: 'Yazı Tipi',
+        fontSize: 'Metin Boyutu',
+        ttsTitle: 'Ses Motoru'
+      },
+      ar: {
+        library: 'المكتبة',
+        chapters: 'الفصول',
+        addBook: 'إضافة كتاب',
+        scanPhoto: 'مسح صفحة',
+        readChapter: 'اقرأ الفصل',
+        readSelection: 'اقرأ المحدد',
+        play: 'تشغيل',
+        pause: 'إيقاف مؤقت',
+        ready: 'جاهز للقراءة',
+        readySub: 'اضغط تشغيل، أو ظلل نصاً، أو أعطِ أمراً صوتياً',
+        prev: 'السابق →',
+        next: '← التالي',
+        chapterOf: (c, t) => `الفصل ${c} من ${t}`,
+        placeholder: 'أمر: "اقرأ الفصل الثاني"، "اقرأ المحدد"، "توقف"...',
+        appearance: 'مظهر القراءة',
+        theme: 'لون الصفحة',
+        font: 'نوع الخط',
+        fontSize: 'حجم النص',
+        ttsTitle: 'محرك الصوت'
+      }
+    };
+
+    // ==========================================
+    // 3. APPLICATION STATE
+    // ==========================================
+    const state = {
+      lang: 'en', // 'en' | 'tr' | 'ar'
+      bookIndex: 0,
+      chapterIndex: 0,
+      theme: 'navy',
+      fontFamily: 'serif',
+      fontSize: 19,
+      // TTS & Bass Voice State
+      voices: [],
+      selectedVoiceURI: 'ai:Orus',
+      showAllVoices: false,
+      tonePreset: 'deep-bass', // 'deep-bass' | 'baritone' | 'natural'
+      customRateOverrides: {}, // Remembers user's preferred speed per language
+      rate: 0.90,
+      pitch: 0.72, // Deep resonant bass default
+      volume: 1.0,
+      showTashkeelVisual: true,
+      isPlaying: false,
+      isPaused: false,
+      readingSelectionMode: false,
+      sentences: [], // Array of { id, text, spokenText, element }
+      currentSentenceIndex: 0,
+      selectedTextBuffer: '',
+      activeAudioEl: null,
+      audioCache: new Map(),
+      speechGenerationId: 0
+    };
+
+    // ==========================================
+    // 4. DOM REFERENCES
+    // ==========================================
+    const els = {
+      workspace: document.getElementById('workspaceContainer'),
+      sidebar: document.getElementById('sidebarDrawer'),
+      toggleSidebarBtn: document.getElementById('toggleSidebarBtn'),
+      bookList: document.getElementById('bookList'),
+      chapterList: document.getElementById('chapterList'),
+      bookTitle: document.getElementById('bookTitle'),
+      bookAuthor: document.getElementById('bookAuthor'),
+      bookCategoryBadge: document.getElementById('bookCategoryBadge'),
+      readingTimeBadge: document.getElementById('readingTimeBadge'),
+      chapterHeading: document.getElementById('chapterHeading'),
+      readerContent: document.getElementById('readerContent'),
+      prevChapterBtn: document.getElementById('prevChapterBtn'),
+      nextChapterBtn: document.getElementById('nextChapterBtn'),
+      chapterProgressText: document.getElementById('chapterProgressText'),
+      readChapterBtn: document.getElementById('readChapterBtn'),
+      arabicTashkeelToolbar: document.getElementById('arabicTashkeelToolbar'),
+      autoVocalizeChapterBtn: document.getElementById('autoVocalizeChapterBtn'),
+      vocalizeSpinner: document.getElementById('vocalizeSpinner'),
+      toggleTashkeelVisualBtn: document.getElementById('toggleTashkeelVisualBtn'),
+      dirBadge: document.getElementById('dirBadge'),
+      // Audio & Controls
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      playIcon: document.getElementById('playIcon'),
+      pauseIcon: document.getElementById('pauseIcon'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      stopBtn: document.getElementById('stopBtn'),
+      prevSentenceBtn: document.getElementById('prevSentenceBtn'),
+      nextSentenceBtn: document.getElementById('nextSentenceBtn'),
+      voiceSelect: document.getElementById('voiceSelect'),
+      voiceSelectStudio: document.getElementById('voiceSelectStudio'),
+      showAllVoicesCheckbox: document.getElementById('showAllVoicesCheckbox'),
+      testVoiceBtn: document.getElementById('testVoiceBtn'),
+      toggleVoiceStudioBtn: document.getElementById('toggleVoiceStudioBtn'),
+      voiceStudioPanel: document.getElementById('voiceStudioPanel'),
+      rateSlider: document.getElementById('rateSlider'),
+      rateValue: document.getElementById('rateValue'),
+      rateSliderStudio: document.getElementById('rateSliderStudio'),
+      rateValueStudio: document.getElementById('rateValueStudio'),
+      pitchSlider: document.getElementById('pitchSlider'),
+      pitchValue: document.getElementById('pitchValue'),
+      volumeSlider: document.getElementById('volumeSlider'),
+      volumeValue: document.getElementById('volumeValue'),
+      waveformBox: document.getElementById('waveformBox'),
+      playerStatusTitle: document.getElementById('playerStatusTitle'),
+      playerStatusSub: document.getElementById('playerStatusSub'),
+      voiceAvailabilityBadge: document.getElementById('voiceAvailabilityBadge'),
+      voiceAvailabilityNote: document.getElementById('voiceAvailabilityNote'),
+      // Command & Modals
+      commandForm: document.getElementById('commandForm'),
+      commandInput: document.getElementById('commandInput'),
+      micCommandBtn: document.getElementById('micCommandBtn'),
+      commandToast: document.getElementById('commandToast'),
+      commandToastText: document.getElementById('commandToastText'),
+      selectionPopover: document.getElementById('selectionPopover'),
+      readSelectionBtn: document.getElementById('readSelectionBtn'),
+      toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
+      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+      settingsPopover: document.getElementById('settingsPopover'),
+      fontSizeSlider: document.getElementById('fontSizeSlider'),
+      fontSizeValue: document.getElementById('fontSizeValue'),
+      openGuideBtn: document.getElementById('openGuideBtn'),
+      closeGuideBtn: document.getElementById('closeGuideBtn'),
+      guideModal: document.getElementById('guideModal'),
+      openCustomBookBtn: document.getElementById('openCustomBookBtn'),
+      closeCustomBookBtn: document.getElementById('closeCustomBookBtn'),
+      cancelCustomBookBtn: document.getElementById('cancelCustomBookBtn'),
+      customBookModal: document.getElementById('customBookModal'),
+      customBookForm: document.getElementById('customBookForm'),
+      customLangSelect: document.getElementById('customLangSelect'),
+      modalVocalizeBtn: document.getElementById('modalVocalizeBtn'),
+      txtFileInput: document.getElementById('txtFileInput'),
+      // Photo OCR Modal
+      openPhotoScanBtn: document.getElementById('openPhotoScanBtn'),
+      photoScanModal: document.getElementById('photoScanModal'),
+      closePhotoScanBtn: document.getElementById('closePhotoScanBtn'),
+      photoLangSelect: document.getElementById('photoLangSelect'),
+      photoTitleInput: document.getElementById('photoTitleInput'),
+      photoFileInput: document.getElementById('photoFileInput'),
+      choosePhotoBtn: document.getElementById('choosePhotoBtn'),
+      extractPhotoTextBtn: document.getElementById('extractPhotoTextBtn'),
+      photoExtractSpinner: document.getElementById('photoExtractSpinner'),
+      photoPreviewContainer: document.getElementById('photoPreviewContainer'),
+      photoPreviewImg: document.getElementById('photoPreviewImg'),
+      photoStatusNote: document.getElementById('photoStatusNote'),
+      extractedResultBox: document.getElementById('extractedResultBox'),
+      extractedTextArea: document.getElementById('extractedTextArea'),
+      detectedLangBadge: document.getElementById('detectedLangBadge'),
+      readExtractedNowBtn: document.getElementById('readExtractedNowBtn'),
+      saveExtractedToBookBtn: document.getElementById('saveExtractedToBookBtn')
+    };
+
+    // ==========================================
+    // 5. STUDIO AI VOICES, ARABIC TASHKEEL & PHOTO OCR
+    // ==========================================
+    const STUDIO_AI_VOICES = [
+      { id: 'ai:Orus', voiceName: 'Orus', label: 'Orus — Deep Bass Narrator (TR / AR / EN)', tone: 'deep-bass', deep: true },
+      { id: 'ai:Charon', voiceName: 'Charon', label: 'Charon — Rich Baritone Scholar (TR / AR / EN)', tone: 'baritone', deep: true },
+      { id: 'ai:Algenib', voiceName: 'Algenib', label: 'Algenib — Gravelly Deep Bass (TR / AR / EN)', tone: 'deep-bass', deep: true },
+      { id: 'ai:Gacrux', voiceName: 'Gacrux', label: 'Gacrux — Mature Warm Baritone (TR / AR / EN)', tone: 'baritone', deep: true },
+      { id: 'ai:Enceladus', voiceName: 'Enceladus', label: 'Enceladus — Calm Breathy Narrator (TR / AR / EN)', tone: 'natural', deep: true },
+      { id: 'ai:Sadaltager', voiceName: 'Sadaltager', label: 'Sadaltager — Clear Classical Reader (TR / AR / EN)', tone: 'baritone', deep: true },
+      { id: 'ai:Kore', voiceName: 'Kore', label: 'Kore — Crisp Clear Articulation (TR / AR / EN)', tone: 'natural', deep: false },
+      { id: 'ai:Aoede', voiceName: 'Aoede', label: 'Aoede — Smooth Literary Voice (TR / AR / EN)', tone: 'natural', deep: false }
+    ];
+
+    function base64ToArrayBuffer(base64) {
+      const binaryString = atob(base64);
+      const len = binaryString.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binaryString.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
+    function pcmToWav(pcm16, sampleRate = 24000) {
+      const numChannels = 1;
+      const byteRate = sampleRate * numChannels * 2;
+      const blockAlign = numChannels * 2;
+      const dataSize = pcm16.length * 2;
+      const buffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(buffer);
+
+      const writeString = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeString(0, 'RIFF');
+      view.setUint32(4, 36 + dataSize, true);
+      writeString(8, 'WAVE');
+      writeString(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, 16, true);
+      writeString(36, 'data');
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      for (let i = 0; i < pcm16.length; i++, offset += 2) {
+        view.setInt16(offset, pcm16[i], true);
+      }
+      return new Blob([buffer], { type: 'audio/wav' });
+    }
+
+    async function fetchWithRetry(url, options, maxRetries = 3) {
+      let delay = 1000;
+      for (let attempt = 0; attempt <= maxRetries; attempt++) {
+        const res = await fetch(url, options);
+        if (res.ok) return res;
+        if (attempt === maxRetries) throw new Error(`API HTTP ${res.status}`);
+        await new Promise(r => setTimeout(r, delay));
+        delay *= 2;
+      }
+    }
+
+    async function synthesizeStudioAIVoice(text, lang, voiceName, tonePreset) {
+      const cacheKey = `${voiceName}|${lang}|${tonePreset}|${text}`;
+      if (state.audioCache.has(cacheKey)) {
+        return state.audioCache.get(cacheKey);
+      }
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+      const styleDirective = lang === 'ar'
+        ? 'اقرأ النص العربي التالي بصوت إذاعي عميق وواضح مع الالتزام التام بالحركات الإعرابية ومخارج الحروف الصحيحة:'
+        : lang === 'tr'
+        ? 'Aşağıdaki Türkçe metni derin, tok, net ve doğal bir radyo spikeri sesiyle, kelimeleri tane tane vurgulayarak oku:'
+        : 'Read the following book passage in a deep, rich, resonant audiobook narrator voice with clear articulation:';
+
+      const payload = {
+        contents: [{
+          parts: [{ text: `${styleDirective}\n\n${text}` }]
+        }],
+        generationConfig: {
+          responseModalities: ["AUDIO"],
+          speechConfig: {
+            voiceConfig: {
+              prebuiltVoiceConfig: { voiceName }
+            }
+          }
+        },
+        model: "gemini-2.5-flash-preview-tts"
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const part = result?.candidates?.[0]?.content?.parts?.[0];
+      const audioData = part?.inlineData?.data;
+      const mimeType = part?.inlineData?.mimeType || 'audio/L16;rate=24000';
+
+      if (!audioData) throw new Error('No audio returned from Studio AI TTS');
+
+      const rateMatch = mimeType.match(/rate=(\d+)/);
+      const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+      const pcmBuffer = base64ToArrayBuffer(audioData);
+      const pcm16 = new Int16Array(pcmBuffer);
+      const wavBlob = pcmToWav(pcm16, sampleRate);
+      const audioUrl = URL.createObjectURL(wavBlob);
+
+      state.audioCache.set(cacheKey, audioUrl);
+      return audioUrl;
+    }
+
+    function stripTashkeel(text) {
+      return text.replace(/[\u064B-\u065F\u0670]/g, '');
+    }
+
+    async function vocalizeArabicWithGemini(arabicText) {
+      const apiKey = "";
+      const prompt = `أنت خبير في النحو والصرف العربي. أعد كتابة النص العربي التالي مع وضع التشكيل الإعرابي الكامل والدقيق (الضمة والفتحة والكسرة والسكون والشدة والتنوين) على أواخر الكلمات وبنيتها وفق قواعد الإعراب الفصيح (مثل رفع الفاعل ونصب المفعول به وجر المضاف إليه، مثل: زَيْدٌ / زَيْدًا / زَيْدٍ) دون أي شرح أو إضافات:\n\n${arabicText}`;
+
+      const response = await fetchWithRetry(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }]
+        })
+      });
+
+      const data = await response.json();
+      const output = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!output) throw new Error('Empty Tashkeel output');
+      return output;
+    }
+
+    async function extractTextFromBookPhoto(base64Data, mimeType, preferredLang) {
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const langInstruction = preferredLang === 'ar'
+        ? 'The text is in Arabic. Transcribe every word accurately from the image AND add complete, accurate grammatical Arabic Tashkeel (الإعراب والتشكيل الكامل: الضمة والفتحة والكسرة والتنوين) so a voice reader pronounces every case ending properly.'
+        : preferredLang === 'tr'
+        ? 'The text is in Turkish. Transcribe every Turkish word and punctuation mark accurately (preserving ı, İ, ş, Ş, ğ, Ğ, ü, Ü, ö, Ö, ç, Ç).'
+        : preferredLang === 'en'
+        ? 'The text is in English. Transcribe the full passage cleanly into paragraphs.'
+        : 'Detect whether the text in the image is Arabic, Turkish, or English. Transcribe every word cleanly into paragraphs. If the text is Arabic, include full grammatical Tashkeel (الإعراب والتشكيل الكامل) for accurate pronunciation.';
+
+      const payload = {
+        contents: [{
+          role: 'user',
+          parts: [
+            {
+              text: `You are an expert book page OCR assistant. ${langInstruction} Preserve natural paragraph breaks. Do not add commentary or markdown code fences—return only the extracted reading text.`
+            },
+            {
+              inlineData: {
+                mimeType: mimeType || 'image/jpeg',
+                data: base64Data
+              }
+            }
+          ]
+        }]
+      };
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const result = await response.json();
+      const extracted = result?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!extracted) throw new Error('Could not extract text from this image.');
+      return extracted;
+    }
+
+    // Rank voices prioritizing deep male/baritone voices when Bass/Baritone preset is active
+    const DEEP_VOICE_KEYWORDS = [
+      'ahmet', 'tolga', 'mehmet', 'murat', 'emir', // Turkish male voices
+      'hamed', 'maged', 'tarik', 'majed', 'naayf', 'shakir', 'bassel', // Arabic male voices
+      'daniel', 'david', 'guy', 'andrew', 'brian', 'christopher', 'george', 'arthur', 'ryan', 'male', 'bass', 'baritone' // English male voices
+    ];
+
+    function isLikelyDeepVoice(voice) {
+      const n = (voice.name || '').toLowerCase();
+      return DEEP_VOICE_KEYWORDS.some(k => n.includes(k));
+    }
+
+    function scoreVoiceClarity(voice, lang) {
+      const name = (voice.name || '').toLowerCase();
+      let score = 0;
+      if (voice.lang.toLowerCase().startsWith(lang)) score += 60;
+      if (name.includes('natural')) score += 45;
+      if (name.includes('online')) score += 35;
+      if (name.includes('neural')) score += 35;
+      if (name.includes('google')) score += 28;
+
+      if (state.tonePreset === 'deep-bass' || state.tonePreset === 'baritone') {
+        if (isLikelyDeepVoice(voice)) score += 55;
+      }
+
+      if (lang === 'tr') {
+        if (name.includes('ahmet') || name.includes('tolga')) score += 35;
+        if (name.includes('emel') || name.includes('yelda')) score += 25;
+      }
+      if (lang === 'ar') {
+        if (name.includes('hamed') || name.includes('maged') || name.includes('tarik') || name.includes('shakir')) {
+          score += 40;
+        }
+      }
+      if (!voice.localService) score += 10;
+      return score;
+    }
+
+    function populateVoicesForLanguage() {
+      const prefix = state.lang; // 'en', 'tr', 'ar'
+      const matchingSystemVoices = state.voices
+        .filter(v => v.lang.toLowerCase().startsWith(prefix))
+        .sort((a, b) => scoreVoiceClarity(b, prefix) - scoreVoiceClarity(a, prefix));
+
+      const allSystemVoices = [...state.voices].sort((a, b) => scoreVoiceClarity(b, prefix) - scoreVoiceClarity(a, prefix));
+      const systemList = state.showAllVoices ? allSystemVoices : matchingSystemVoices;
+
+      const sortedStudioVoices = [...STUDIO_AI_VOICES].sort((a, b) => {
+        const aMatch = a.tone === state.tonePreset ? 2 : a.deep ? 1 : 0;
+        const bMatch = b.tone === state.tonePreset ? 2 : b.deep ? 1 : 0;
+        return bMatch - aMatch;
+      });
+
+      const studioGroupHTML = `
+        <optgroup label="★ BTN3 Studio AI Neural Voices (TR / AR / EN)">
+          ${sortedStudioVoices.map(v => `<option value="${v.id}">${v.label}</option>`).join('')}
+        </optgroup>
+      `;
+
+      const systemGroupHTML = systemList.length > 0 ? `
+        <optgroup label="Device / Browser System Voices (${systemList.length})">
+          ${systemList.map(v => {
+            const tag = isLikelyDeepVoice(v) ? ' [Bass]' : '';
+            return `<option value="${v.voiceURI}">${v.name}${tag} (${v.lang})</option>`;
+          }).join('')}
+        </optgroup>
+      ` : '';
+
+      const combinedHTML = studioGroupHTML + systemGroupHTML;
+      els.voiceSelect.innerHTML = combinedHTML;
+      if (els.voiceSelectStudio) els.voiceSelectStudio.innerHTML = combinedHTML;
+
+      const isStudioSelected = state.selectedVoiceURI.startsWith('ai:');
+      const isSystemValid = systemList.some(v => v.voiceURI === state.selectedVoiceURI);
+      if (!isStudioSelected && !isSystemValid) {
+        state.selectedVoiceURI = sortedStudioVoices[0].id;
+      }
+
+      els.voiceSelect.value = state.selectedVoiceURI;
+      if (els.voiceSelectStudio) els.voiceSelectStudio.value = state.selectedVoiceURI;
+
+      if (state.selectedVoiceURI.startsWith('ai:')) {
+        const aiObj = STUDIO_AI_VOICES.find(v => v.id === state.selectedVoiceURI) || sortedStudioVoices[0];
+        els.voiceAvailabilityBadge.textContent = 'AI Neural';
+        els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/20 text-sky-300';
+        els.voiceAvailabilityNote.textContent = prefix === 'tr'
+          ? `Stüdyo Yapay Zeka Sesi: ${aiObj.voiceName} • Doğal Türkçe & Bas Ton`
+          : prefix === 'ar'
+          ? `صوت الاستوديو الذكي (${aiObj.voiceName}) • قراءة عربية معربة وعميقة`
+          : `Studio AI Voice: ${aiObj.voiceName} • High-clarity Bass/Baritone`;
+      } else {
+        els.voiceAvailabilityBadge.textContent = `${matchingSystemVoices.length} OS`;
+        els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300';
+        els.voiceAvailabilityNote.textContent = `Using device system voice (${prefix.toUpperCase()}). Switch to Studio AI anytime for richer bass.`;
+      }
+    }
+
+    function splitIntoSentences(text, lang) {
+      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+        try {
+          const segmenter = new Intl.Segmenter(lang, { granularity: 'sentence' });
+          const segments = Array.from(segmenter.segment(text))
+            .map(s => s.segment.trim())
+            .filter(Boolean);
+          if (segments.length > 0) return segments;
+        } catch (e) {
+          // Fallback regex below
+        }
+      }
+      return text
+        .match(/[^.!?؟]+[.!?؟]+|[^.!?؟]+$/g)
+        ?.map(s => s.trim())
+        .filter(Boolean) || [text];
+    }
+
+    function getCurrentBook() {
+      const books = LIBRARY_DATA[state.lang] || LIBRARY_DATA.en;
+      if (state.bookIndex >= books.length) state.bookIndex = 0;
+      return books[state.bookIndex];
+    }
+
+    function getCurrentChapter() {
+      const book = getCurrentBook();
+      if (state.chapterIndex >= book.chapters.length) state.chapterIndex = 0;
+      return book.chapters[state.chapterIndex];
+    }
+
+    function renderApp() {
+      const book = getCurrentBook();
+      const chapter = getCurrentChapter();
+      const ui = UI_STRINGS[state.lang];
+      const isRTL = book.dir === 'rtl';
+
+      document.documentElement.lang = state.lang;
+      els.workspace.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
+      els.dirBadge.textContent = isRTL ? 'RTL • عربي' : `LTR • ${state.lang.toUpperCase()}`;
+
+      document.getElementById('lblLibrary').textContent = ui.library;
+      document.getElementById('lblChapters').textContent = ui.chapters;
+      document.getElementById('lblAddBook').textContent = ui.addBook;
+      if (document.getElementById('lblScanPhoto')) {
+        document.getElementById('lblScanPhoto').textContent = ui.scanPhoto;
+      }
+      document.getElementById('lblReadThisChapter').textContent = ui.readChapter;
+      document.getElementById('lblReadSelection').textContent = ui.readSelection;
+      document.getElementById('lblAppearance').textContent = ui.appearance;
+      document.getElementById('lblTheme').textContent = ui.theme;
+      document.getElementById('lblFont').textContent = ui.font;
+      document.getElementById('lblFontSize').textContent = ui.fontSize;
+      document.getElementById('lblVoiceStatusTitle').textContent = ui.ttsTitle;
+      els.commandInput.placeholder = ui.placeholder;
+      els.prevChapterBtn.textContent = ui.prev;
+      els.nextChapterBtn.textContent = ui.next;
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        const active = btn.dataset.lang === state.lang;
+        btn.className = `lang-btn px-2.5 py-1 rounded-lg transition ${
+          active ? 'accent-bg font-semibold shadow-xs' : 'text-muted hover:opacity-80'
+        }`;
+      });
+
+      const books = LIBRARY_DATA[state.lang];
+      els.bookList.innerHTML = books.map((b, idx) => {
+        const active = idx === state.bookIndex;
+        return `
+          <button onclick="selectBook(${idx})" class="w-full text-start p-2.5 rounded-xl border transition ${
+            active ? 'card-panel border-theme shadow-xs font-semibold' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5 text-muted'
+          }">
+            <div class="text-xs sm:text-sm truncate">${b.title}</div>
+            <div class="text-[11px] opacity-75 truncate">${b.author}</div>
+          </button>
+        `;
+      }).join('');
+
+      els.chapterList.innerHTML = book.chapters.map((ch, idx) => {
+        const active = idx === state.chapterIndex;
+        return `
+          <button onclick="selectChapter(${idx}, false)" class="w-full text-start px-3 py-2 rounded-xl text-xs sm:text-sm transition flex items-center justify-between gap-2 ${
+            active ? 'accent-soft-bg font-semibold' : 'text-muted hover:bg-black/5 dark:hover:bg-white/5'
+          }">
+            <span class="truncate">${ch.title}</span>
+            ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span>' : ''}
+          </button>
+        `;
+      }).join('');
+
+      els.bookCategoryBadge.textContent = book.category;
+      els.bookTitle.textContent = book.title;
+      els.bookAuthor.textContent = book.author;
+      els.chapterHeading.textContent = chapter.title;
+      els.chapterProgressText.textContent = ui.chapterOf(state.chapterIndex + 1, book.chapters.length);
+
+      const totalWords = chapter.paragraphs.join(' ').split(/\s+/).length;
+      const mins = Math.max(1, Math.round(totalWords / 160));
+      els.readingTimeBadge.textContent = state.lang === 'ar' ? `~${mins} دقيقة للقراءة` : state.lang === 'tr' ? `~${mins} dk okuma` : `~${mins} min read`;
+
+      els.prevChapterBtn.disabled = state.chapterIndex === 0;
+      els.nextChapterBtn.disabled = state.chapterIndex === book.chapters.length - 1;
+
+      if (state.lang === 'ar') {
+        els.arabicTashkeelToolbar.classList.remove('hidden');
+        els.toggleTashkeelVisualBtn.textContent = state.showTashkeelVisual ? 'إخفاء الحركات بصرياً' : 'إظهار الحركات';
+      } else {
+        els.arabicTashkeelToolbar.classList.add('hidden');
+      }
+
+      state.sentences = [];
+      let sentenceCounter = 0;
+
+      els.readerContent.className = `${
+        state.fontFamily === 'serif' ? 'reader-serif' : 'reader-sans'
+      } space-y-5 select-text`;
+      els.readerContent.style.fontSize = `${state.fontSize}px`;
+
+      els.readerContent.innerHTML = chapter.paragraphs.map(para => {
+        const paraSentences = splitIntoSentences(para, state.lang);
+        const spansHTML = paraSentences.map(sentenceText => {
+          const sIdx = sentenceCounter++;
+          const displayText = (state.lang === 'ar' && !state.showTashkeelVisual)
+            ? stripTashkeel(sentenceText)
+            : sentenceText;
+          state.sentences.push({
+            index: sIdx,
+            text: displayText,
+            spokenText: sentenceText
+          });
+          return `<span class="sentence-span" data-sentence-idx="${sIdx}" onclick="jumpToSentence(${sIdx})">${escapeHTML(displayText)}</span>`;
+        }).join(' ');
+        return `<p class="leading-relaxed">${spansHTML}</p>`;
+      }).join('');
+
+      state.sentences.forEach(s => {
+        s.element = els.readerContent.querySelector(`[data-sentence-idx="${s.index}"]`);
+      });
+
+      populateVoicesForLanguage();
+      updatePlayerUI();
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    // ==========================================
+    // 6. WEB SPEECH SYNTHESIS (TTS) ENGINE
+    // ==========================================
+    function loadVoices() {
+      state.voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
+      populateVoicesForLanguage();
+    }
+
+    if ('speechSynthesis' in window) {
+      loadVoices();
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function prepareSpeechText(rawText, lang) {
+      let text = rawText.trim();
+      if (lang === 'tr') {
+        text = text
+          .replace(/([,;:])\s*/g, '$1  ')
+          .replace(/’/g, "'");
+      }
+      return text;
+    }
+
+    function clearHighlights() {
+      els.readerContent.querySelectorAll('.sentence-active').forEach(el => {
+        el.classList.remove('sentence-active');
+      });
+      els.readerContent.querySelectorAll('.word-active').forEach(el => {
+        const parent = el.parentNode;
+        if (parent) {
+          parent.replaceChild(document.createTextNode(el.textContent), el);
+          parent.normalize();
+        }
+      });
+    }
+
+    function highlightWordAtCharIndex(sentenceObj, charIndex) {
+      if (!sentenceObj || !sentenceObj.element) return;
+      const fullText = sentenceObj.text || '';
+      if (!fullText || charIndex < 0 || charIndex >= fullText.length) return;
+
+      let start = charIndex;
+      while (start > 0 && !/\s/.test(fullText[start - 1])) start--;
+      let end = charIndex;
+      while (end < fullText.length && !/\s/.test(fullText[end])) end++;
+      if (end <= start) return;
+
+      sentenceObj.element.querySelectorAll('.word-active').forEach(w => {
+        const p = w.parentNode;
+        if (p) {
+          p.replaceChild(document.createTextNode(w.textContent), w);
+          p.normalize();
+        }
+      });
+
+      const before = fullText.slice(0, start);
+      const word = fullText.slice(start, end);
+      const after = fullText.slice(end);
+
+      sentenceObj.element.innerHTML =
+        `${escapeHTML(before)}<span class="word-active">${escapeHTML(word)}</span>${escapeHTML(after)}`;
+    }
+
+    function stopSpeech(resetIndex = false) {
+      state.speechGenerationId++;
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (state.activeAudioEl) {
+        state.activeAudioEl.pause();
+        state.activeAudioEl.src = '';
+        state.activeAudioEl = null;
+      }
+      state.isPlaying = false;
+      state.isPaused = false;
+      state.readingSelectionMode = false;
+      clearHighlights();
+      if (resetIndex) {
+        state.currentSentenceIndex = 0;
+      }
+      updatePlayerUI();
+    }
+
+    async function speakSentence(index) {
+      if (index < 0 || index >= state.sentences.length) {
+        stopSpeech(true);
+        showCommandToast(
+          state.lang === 'ar' ? 'انتهت قراءة الفصل.' :
+          state.lang === 'tr' ? 'Bölüm okuması tamamlandı.' :
+          'Finished reading chapter.'
+        );
+        return;
+      }
+
+      const genId = ++state.speechGenerationId;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.activeAudioEl) {
+        state.activeAudioEl.pause();
+        state.activeAudioEl = null;
+      }
+      clearHighlights();
+
+      state.currentSentenceIndex = index;
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.readingSelectionMode = false;
+
+      const sentenceObj = state.sentences[index];
+      if (sentenceObj.element) {
+        sentenceObj.element.classList.add('sentence-active');
+        sentenceObj.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      const textToSpeak = prepareSpeechText(sentenceObj.spokenText || sentenceObj.text, state.lang);
+
+      if (state.selectedVoiceURI.startsWith('ai:')) {
+        const aiVoiceName = state.selectedVoiceURI.replace('ai:', '');
+        els.playerStatusTitle.textContent = state.lang === 'ar' ? 'جاري تحضير الصوت الذكي...' : state.lang === 'tr' ? 'Stüdyo sesi hazırlanıyor...' : 'Generating Studio AI voice...';
+        els.playerStatusSub.textContent = `${aiVoiceName} • ${state.currentSentenceIndex + 1}/${state.sentences.length}`;
+
+        try {
+          const audioUrl = await synthesizeStudioAIVoice(textToSpeak, state.lang, aiVoiceName, state.tonePreset);
+          if (genId !== state.speechGenerationId || !state.isPlaying) return;
+
+          if (index + 1 < state.sentences.length) {
+            const nextTxt = prepareSpeechText(state.sentences[index + 1].spokenText || state.sentences[index + 1].text, state.lang);
+            synthesizeStudioAIVoice(nextTxt, state.lang, aiVoiceName, state.tonePreset).catch(() => {});
+          }
+
+          const audio = new Audio(audioUrl);
+          audio.playbackRate = state.rate;
+          audio.volume = state.volume;
+          state.activeAudioEl = audio;
+
+          audio.onended = () => {
+            if (genId === state.speechGenerationId && state.isPlaying && !state.isPaused && !state.readingSelectionMode) {
+              speakSentence(state.currentSentenceIndex + 1);
+            }
+          };
+
+          audio.onerror = () => {
+            if (genId === state.speechGenerationId) {
+              speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
+            }
+          };
+
+          updatePlayerUI();
+          await audio.play();
+          return;
+        } catch (err) {
+          if (genId !== state.speechGenerationId) return;
+          speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
+          return;
+        }
+      }
+
+      speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
+    }
+
+    function speakWithBrowserTTS(sentenceObj, textToSpeak, genId) {
+      if (!('speechSynthesis' in window)) {
+        showCommandToast('Speech synthesis is not supported in this browser.');
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(textToSpeak);
+      const chosenVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+      if (chosenVoice) {
+        utterance.voice = chosenVoice;
+      }
+      utterance.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
+      utterance.rate = state.rate;
+      utterance.pitch = state.pitch;
+      utterance.volume = state.volume;
+
+      utterance.onboundary = (event) => {
+        if (event.name === 'word') {
+          highlightWordAtCharIndex(sentenceObj, event.charIndex);
+        }
+      };
+
+      utterance.onend = () => {
+        if (genId === state.speechGenerationId && state.isPlaying && !state.isPaused && !state.readingSelectionMode) {
+          speakSentence(state.currentSentenceIndex + 1);
+        }
+      };
+
+      utterance.onerror = (e) => {
+        if (e.error !== 'interrupted' && e.error !== 'canceled') {
+          state.isPlaying = false;
+          updatePlayerUI();
+        }
+      };
+
+      updatePlayerUI();
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function speakSelectedSnippet(customText) {
+      const textToRead = (customText || state.selectedTextBuffer || '').trim();
+      if (!textToRead) {
+        showCommandToast(
+          state.lang === 'ar' ? 'يرجى تحديد نص أولاً.' :
+          state.lang === 'tr' ? 'Lütfen önce okunacak bir bölüm seçin.' :
+          'Please highlight some text in the book first.'
+        );
+        return;
+      }
+
+      const genId = ++state.speechGenerationId;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      if (state.activeAudioEl) {
+        state.activeAudioEl.pause();
+        state.activeAudioEl = null;
+      }
+      clearHighlights();
+
+      state.isPlaying = true;
+      state.isPaused = false;
+      state.readingSelectionMode = true;
+
+      const preparedSnippet = prepareSpeechText(textToRead, state.lang);
+
+      if (state.selectedVoiceURI.startsWith('ai:')) {
+        const aiVoiceName = state.selectedVoiceURI.replace('ai:', '');
+        updatePlayerUI(textToRead);
+        try {
+          const audioUrl = await synthesizeStudioAIVoice(preparedSnippet, state.lang, aiVoiceName, state.tonePreset);
+          if (genId !== state.speechGenerationId || !state.isPlaying) return;
+          const audio = new Audio(audioUrl);
+          audio.playbackRate = state.rate;
+          audio.volume = state.volume;
+          state.activeAudioEl = audio;
+          audio.onended = () => {
+            if (genId === state.speechGenerationId) {
+              state.isPlaying = false;
+              state.isPaused = false;
+              state.readingSelectionMode = false;
+              updatePlayerUI();
+            }
+          };
+          await audio.play();
+          return;
+        } catch (err) {
+          if (genId !== state.speechGenerationId) return;
+        }
+      }
+
+      const utterance = new SpeechSynthesisUtterance(preparedSnippet);
+      const chosenVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+      if (chosenVoice) utterance.voice = chosenVoice;
+      utterance.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
+      utterance.rate = state.rate;
+      utterance.pitch = state.pitch;
+      utterance.volume = state.volume;
+
+      utterance.onend = () => {
+        state.isPlaying = false;
+        state.isPaused = false;
+        state.readingSelectionMode = false;
+        updatePlayerUI();
+      };
+
+      updatePlayerUI(textToRead);
+      window.speechSynthesis.speak(utterance);
+    }
+
+    function togglePlayPause() {
+      if (state.activeAudioEl) {
+        if (state.isPlaying && !state.isPaused) {
+          state.activeAudioEl.pause();
+          state.isPaused = true;
+          updatePlayerUI();
+        } else if (state.isPlaying && state.isPaused) {
+          state.activeAudioEl.play();
+          state.isPaused = false;
+          updatePlayerUI();
+        }
+        return;
+      }
+
+      if (!('speechSynthesis' in window)) return;
+
+      if (state.isPlaying && !state.isPaused) {
+        window.speechSynthesis.pause();
+        state.isPaused = true;
+        updatePlayerUI();
+      } else if (state.isPlaying && state.isPaused) {
+        window.speechSynthesis.resume();
+        state.isPaused = false;
+        updatePlayerUI();
+      } else {
+        speakSentence(state.currentSentenceIndex);
+      }
+    }
+
+    function updatePlayerUI(selectionPreview = '') {
+      const ui = UI_STRINGS[state.lang];
+      const book = getCurrentBook();
+      const chapter = getCurrentChapter();
+
+      if (state.isPlaying && !state.isPaused) {
+        els.playIcon.classList.add('hidden');
+        els.pauseIcon.classList.remove('hidden');
+        els.playPauseLabel.textContent = ui.pause;
+        els.waveformBox.classList.remove('eq-paused');
+
+        if (state.readingSelectionMode) {
+          els.playerStatusTitle.textContent = state.lang === 'ar' ? 'قراءة النص المحدد' : state.lang === 'tr' ? 'Seçili Metin Okunuyor' : 'Reading Selection';
+          els.playerStatusSub.textContent = selectionPreview || state.selectedTextBuffer;
+        } else {
+          els.playerStatusTitle.textContent = chapter.title;
+          els.playerStatusSub.textContent = `${book.title} • ${state.currentSentenceIndex + 1}/${state.sentences.length}`;
+        }
+      } else if (state.isPaused) {
+        els.playIcon.classList.remove('hidden');
+        els.pauseIcon.classList.add('hidden');
+        els.playPauseLabel.textContent = ui.play;
+        els.waveformBox.classList.add('eq-paused');
+        els.playerStatusTitle.textContent = state.lang === 'ar' ? 'متوقف مؤقتاً' : state.lang === 'tr' ? 'Duraklatıldı' : 'Paused';
+      } else {
+        els.playIcon.classList.remove('hidden');
+        els.pauseIcon.classList.add('hidden');
+        els.playPauseLabel.textContent = ui.play;
+        els.waveformBox.classList.add('eq-paused');
+        els.playerStatusTitle.textContent = ui.ready;
+        els.playerStatusSub.textContent = ui.readySub;
+      }
+    }
+
+    // ==========================================
+    // 7. NAVIGATION & SELECTION HANDLERS
+    // ==========================================
+    window.selectBook = function(index) {
+      stopSpeech(true);
+      state.bookIndex = index;
+      state.chapterIndex = 0;
+      renderApp();
+    };
+
+    window.selectChapter = function(index, autoPlay = false) {
+      const book = getCurrentBook();
+      if (index < 0 || index >= book.chapters.length) return false;
+      stopSpeech(true);
+      state.chapterIndex = index;
+      renderApp();
+      if (autoPlay) {
+        setTimeout(() => speakSentence(0), 120);
+      }
+      return true;
+    };
+
+    window.jumpToSentence = function(index) {
+      const sel = window.getSelection();
+      if (sel && sel.toString().trim().length > 2) return;
+      speakSentence(index);
+    };
+
+    function switchLanguage(newLang) {
+      if (!['en', 'tr', 'ar'].includes(newLang)) return;
+      stopSpeech(true);
+      state.lang = newLang;
+      state.bookIndex = 0;
+      state.chapterIndex = 0;
+
+      if (state.customRateOverrides[newLang] !== undefined) {
+        state.rate = state.customRateOverrides[newLang];
+      } else {
+        state.rate = newLang === 'tr' ? 0.85 : 0.95;
+      }
+      syncSpeedControls(state.rate);
+
+      renderApp();
+    }
+
+    function syncSpeedControls(newRate) {
+      state.rate = Math.min(3.50, Math.max(0.25, +Number(newRate).toFixed(2)));
+      const formatted = `${state.rate.toFixed(2).replace(/\.00$/, '.0')}x`;
+      els.rateSlider.value = state.rate;
+      els.rateValue.textContent = formatted;
+      if (els.rateSliderStudio) els.rateSliderStudio.value = state.rate;
+      if (els.rateValueStudio) els.rateValueStudio.textContent = formatted;
+    }
+
+    function applyTonePreset(preset) {
+      state.tonePreset = preset;
+      if (preset === 'deep-bass') {
+        state.pitch = 0.68;
+      } else if (preset === 'baritone') {
+        state.pitch = 0.82;
+      } else {
+        state.pitch = 0.98;
+      }
+      els.pitchSlider.value = state.pitch;
+      els.pitchValue.textContent = state.pitch.toFixed(2);
+
+      document.querySelectorAll('.tone-preset-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tonePreset === preset;
+        btn.className = `tone-preset-btn px-2 py-0.5 rounded-md text-[11px] transition ${
+          isCurrent ? 'accent-bg font-semibold' : 'surface-panel border border-theme hover:border-sky-400'
+        }`;
+      });
+
+      populateVoicesForLanguage();
+      if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    }
+
+    function handleTextSelection() {
+      const sel = window.getSelection();
+      const text = sel ? sel.toString().trim() : '';
+      if (text.length > 1 && els.readerContent.contains(sel.anchorNode)) {
+        state.selectedTextBuffer = text;
+        const range = sel.getRangeAt(0);
+        const rect = range.getBoundingClientRect();
+        els.selectionPopover.style.left = `${Math.min(window.innerWidth - 90, Math.max(90, rect.left + rect.width / 2))}px`;
+        els.selectionPopover.style.top = `${Math.max(70, rect.top - 8)}px`;
+        els.selectionPopover.classList.remove('hidden');
+      } else {
+        els.selectionPopover.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('mouseup', handleTextSelection);
+    document.addEventListener('keyup', handleTextSelection);
+    document.addEventListener('touchend', () => setTimeout(handleTextSelection, 100));
+
+    els.readSelectionBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      els.selectionPopover.classList.add('hidden');
+      speakSelectedSnippet(state.selectedTextBuffer);
+    });
+
+    // ==========================================
+    // 8. MULTILINGUAL COMMAND PARSER (EN / TR / AR)
+    // ==========================================
+    function showCommandToast(msg) {
+      els.commandToastText.textContent = msg;
+      els.commandToast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        els.commandToast.classList.add('hidden');
+      }, 4500);
+    }
+
+    function parseChapterNumber(cmd) {
+      const digitMatch = cmd.match(/\b(\d+)\b/);
+      if (digitMatch) return parseInt(digitMatch[1], 10);
+
+      const wordMap = [
+        { num: 1, words: ['one', 'first', 'bir', 'birinci', 'الأول', 'واحد', 'اول'] },
+        { num: 2, words: ['two', 'second', 'iki', 'ikinci', 'الثاني', 'اثنين', 'ثاني'] },
+        { num: 3, words: ['three', 'third', 'üç', 'üçüncü', 'الثالث', 'ثلاثة', 'ثالث'] },
+        { num: 4, words: ['four', 'fourth', 'dört', 'dördüncü', 'الرابع', 'أربعة', 'رابع'] },
+        { num: 5, words: ['five', 'fifth', 'beş', 'beşinci', 'الخامس', 'خمسة', 'خامس'] }
+      ];
+
+      for (const entry of wordMap) {
+        if (entry.words.some(w => cmd.includes(w))) {
+          return entry.num;
+        }
+      }
+      return null;
+    }
+
+    function executeCommand(rawInput) {
+      const cmd = rawInput.trim().toLowerCase();
+      if (!cmd) return;
+
+      if (/(turkish|türkçe|التركية|تركي)/.test(cmd)) {
+        switchLanguage('tr');
+        showCommandToast('Dil Türkçe olarak değiştirildi.');
+        return;
+      }
+      if (/(arabic|arapça|العربية|عربي)/.test(cmd)) {
+        switchLanguage('ar');
+        showCommandToast('تم التبديل إلى اللغة العربية.');
+        return;
+      }
+      if (/(english|ingilizce|الإنجليزية|انجليزي)/.test(cmd)) {
+        switchLanguage('en');
+        showCommandToast('Switched language to English.');
+        return;
+      }
+
+      if (/(selection|selected|highlight|seçili|seçilen|المحدد|المظلل)/.test(cmd)) {
+        const liveSel = window.getSelection()?.toString().trim();
+        speakSelectedSnippet(liveSel || state.selectedTextBuffer);
+        showCommandToast('Reading selected text...');
+        return;
+      }
+
+      if (/(chapter|bölüm|الفصل|فصل)/.test(cmd)) {
+        const num = parseChapterNumber(cmd);
+        const book = getCurrentBook();
+
+        if (/(next|sonraki|التالي)/.test(cmd)) {
+          if (selectChapter(state.chapterIndex + 1, true)) {
+            showCommandToast(`Reading ${getCurrentChapter().title}`);
+          } else {
+            showCommandToast('Already on the last chapter.');
+          }
+          return;
+        }
+        if (/(prev|previous|önceki|السابق)/.test(cmd)) {
+          if (selectChapter(state.chapterIndex - 1, true)) {
+            showCommandToast(`Reading ${getCurrentChapter().title}`);
+          } else {
+            showCommandToast('Already on the first chapter.');
+          }
+          return;
+        }
+
+        if (num !== null) {
+          const targetIdx = num - 1;
+          if (targetIdx >= 0 && targetIdx < book.chapters.length) {
+            selectChapter(targetIdx, true);
+            showCommandToast(`Reading ${book.chapters[targetIdx].title}`);
+          } else {
+            showCommandToast(`Chapter ${num} does not exist in this book (1–${book.chapters.length}).`);
+          }
+          return;
+        }
+
+        speakSentence(0);
+        showCommandToast(`Reading ${getCurrentChapter().title}`);
+        return;
+      }
+
+      if (/(pause|duraklat|dur|توقف|قف)/.test(cmd)) {
+        if (state.isPlaying && !state.isPaused) togglePlayPause();
+        showCommandToast('Playback paused.');
+        return;
+      }
+      if (/(resume|continue|play|read|devam|oku|استمر|أكمل|اقرأ)/.test(cmd)) {
+        if (state.isPaused) {
+          togglePlayPause();
+        } else if (!state.isPlaying) {
+          speakSentence(state.currentSentenceIndex);
+        }
+        showCommandToast('Reading aloud...');
+        return;
+      }
+
+      if (/(speed up|faster|hızlandır|hızlı|أسرع|سرع)/.test(cmd)) {
+        syncSpeedControls(state.rate + 0.25);
+        state.customRateOverrides[state.lang] = state.rate;
+        showCommandToast(`Reading speed set to ${state.rate}x`);
+        if (state.isPlaying && !state.isPaused) speakSentence(state.currentSentenceIndex);
+        return;
+      }
+      if (/(slow down|slower|yavaşlat|yavaş|أبطأ|بطئ)/.test(cmd)) {
+        syncSpeedControls(state.rate - 0.20);
+        state.customRateOverrides[state.lang] = state.rate;
+        showCommandToast(`Reading speed set to ${state.rate}x`);
+        if (state.isPlaying && !state.isPaused) speakSentence(state.currentSentenceIndex);
+        return;
+      }
+
+      showCommandToast(`Command not recognized: "${rawInput}". Click "?" for examples.`);
+    }
+
+    els.commandForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const val = els.commandInput.value;
+      if (val.trim()) {
+        executeCommand(val);
+        els.commandInput.value = '';
+      }
+    });
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = false;
+      recognition.interimResults = false;
+
+      recognition.onstart = () => {
+        els.micCommandBtn.classList.add('text-red-600', 'mic-listening');
+        showCommandToast(
+          state.lang === 'ar' ? 'جاري الاستماع للأمر الصوتي...' :
+          state.lang === 'tr' ? 'Sesli komut dinleniyor...' :
+          'Listening for voice command...'
+        );
+      };
+
+      recognition.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        els.commandInput.value = transcript;
+        executeCommand(transcript);
+      };
+
+      recognition.onerror = (event) => {
+        showCommandToast(`Voice recognition error: ${event.error}`);
+      };
+
+      recognition.onend = () => {
+        els.micCommandBtn.classList.remove('text-red-600', 'mic-listening');
+      };
+    }
+
+    els.micCommandBtn.addEventListener('click', () => {
+      if (!recognition) {
+        showCommandToast('Voice recognition is not supported in this browser. Type your command instead.');
+        return;
+      }
+      if (state.isPlaying && !state.isPaused) {
+        togglePlayPause();
+      }
+      recognition.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
+      try {
+        recognition.start();
+      } catch (e) {
+        recognition.stop();
+      }
+    });
+
+    // ==========================================
+    // 9. EVENT LISTENERS & CUSTOM BOOK IMPORT
+    // ==========================================
+    document.querySelectorAll('.lang-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
+    });
+
+    els.playPauseBtn.addEventListener('click', togglePlayPause);
+    els.stopBtn.addEventListener('click', () => stopSpeech(true));
+    els.readChapterBtn.addEventListener('click', () => speakSentence(0));
+    els.prevSentenceBtn.addEventListener('click', () => speakSentence(Math.max(0, state.currentSentenceIndex - 1)));
+    els.nextSentenceBtn.addEventListener('click', () => speakSentence(Math.min(state.sentences.length - 1, state.currentSentenceIndex + 1)));
+
+    els.prevChapterBtn.addEventListener('click', () => selectChapter(state.chapterIndex - 1, false));
+    els.nextChapterBtn.addEventListener('click', () => selectChapter(state.chapterIndex + 1, false));
+
+    els.voiceSelect.addEventListener('change', (e) => {
+      state.selectedVoiceURI = e.target.value;
+      if (els.voiceSelectStudio) els.voiceSelectStudio.value = state.selectedVoiceURI;
+      if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    els.voiceSelectStudio.addEventListener('change', (e) => {
+      state.selectedVoiceURI = e.target.value;
+      els.voiceSelect.value = state.selectedVoiceURI;
+      if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    els.showAllVoicesCheckbox.addEventListener('change', (e) => {
+      state.showAllVoices = e.target.checked;
+      populateVoicesForLanguage();
+    });
+
+    els.toggleVoiceStudioBtn.addEventListener('click', () => {
+      els.voiceStudioPanel.classList.toggle('hidden');
+    });
+
+    els.testVoiceBtn.addEventListener('click', () => {
+      const sample = state.lang === 'ar'
+        ? 'مَرْحَبًا بِكَ فِي تَطْبِيقِ بِي تِي إِنْ ثَلَاثَة، صَوْتٌ عَمِيقٌ وَقِرَاءَةٌ إِعْرَابِيَّةٌ وَاضِحَةٌ.'
+        : state.lang === 'tr'
+        ? 'BTN3 kişisel sesli kitap okuyucuya hoş geldiniz. Bu, derin bas ses tonu testidir.'
+        : 'Welcome to BTN3 personal voice reader. This is a deep bass voice and speed test.';
+      speakSelectedSnippet(sample);
+    });
+
+    document.querySelectorAll('.tone-preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => applyTonePreset(btn.dataset.tonePreset));
+    });
+
+    els.rateSlider.addEventListener('input', (e) => {
+      syncSpeedControls(e.target.value);
+      state.customRateOverrides[state.lang] = state.rate;
+      if (state.activeAudioEl) {
+        state.activeAudioEl.playbackRate = state.rate;
+      } else if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    els.rateSliderStudio.addEventListener('input', (e) => {
+      syncSpeedControls(e.target.value);
+      state.customRateOverrides[state.lang] = state.rate;
+      if (state.activeAudioEl) {
+        state.activeAudioEl.playbackRate = state.rate;
+      } else if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    document.querySelectorAll('.speed-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        syncSpeedControls(parseFloat(btn.dataset.speedJump));
+        state.customRateOverrides[state.lang] = state.rate;
+        if (state.activeAudioEl) {
+          state.activeAudioEl.playbackRate = state.rate;
+        } else if (state.isPlaying && !state.isPaused) {
+          speakSentence(state.currentSentenceIndex);
+        }
+      });
+    });
+
+    els.pitchSlider.addEventListener('input', (e) => {
+      state.pitch = parseFloat(e.target.value);
+      els.pitchValue.textContent = state.pitch.toFixed(2);
+      if (!state.activeAudioEl && state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    els.volumeSlider.addEventListener('input', (e) => {
+      state.volume = parseFloat(e.target.value);
+      els.volumeValue.textContent = `${Math.round(state.volume * 100)}%`;
+      if (state.activeAudioEl) {
+        state.activeAudioEl.volume = state.volume;
+      } else if (state.isPlaying && !state.isPaused) {
+        speakSentence(state.currentSentenceIndex);
+      }
+    });
+
+    // Sidebar Toggle
+    els.toggleSidebarBtn.addEventListener('click', () => {
+      els.sidebar.classList.toggle('hidden');
+    });
+
+    // Settings Popover
+    els.toggleSettingsBtn.addEventListener('click', () => {
+      els.settingsPopover.classList.toggle('hidden');
+    });
+    els.closeSettingsBtn.addEventListener('click', () => {
+      els.settingsPopover.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.theme-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.theme = btn.dataset.themeChoice;
+        document.body.setAttribute('data-theme', state.theme);
+      });
+    });
+
+    document.querySelectorAll('.font-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.fontFamily = btn.dataset.fontChoice;
+        renderApp();
+      });
+    });
+
+    els.fontSizeSlider.addEventListener('input', (e) => {
+      state.fontSize = parseInt(e.target.value, 10);
+      els.fontSizeValue.textContent = `${state.fontSize}px`;
+      els.readerContent.style.fontSize = `${state.fontSize}px`;
+    });
+
+    // Command Guide Modal
+    els.openGuideBtn.addEventListener('click', () => els.guideModal.classList.remove('hidden'));
+    els.closeGuideBtn.addEventListener('click', () => els.guideModal.classList.add('hidden'));
+
+    // Custom Book Modal & File Upload
+    els.openCustomBookBtn.addEventListener('click', () => {
+      els.customLangSelect.value = state.lang;
+      els.modalVocalizeBtn.classList.toggle('hidden', state.lang !== 'ar');
+      els.customBookModal.classList.remove('hidden');
+    });
+    els.closeCustomBookBtn.addEventListener('click', () => els.customBookModal.classList.add('hidden'));
+    els.cancelCustomBookBtn.addEventListener('click', () => els.customBookModal.classList.add('hidden'));
+
+    els.customLangSelect.addEventListener('change', (e) => {
+      els.modalVocalizeBtn.classList.toggle('hidden', e.target.value !== 'ar');
+    });
+
+    els.modalVocalizeBtn.addEventListener('click', async () => {
+      const textarea = document.getElementById('customContentInput');
+      const rawText = textarea.value.trim();
+      if (!rawText) {
+        showCommandToast('يرجى لصق النص العربي أولاً ليتم تشكيله.');
+        return;
+      }
+      const originalLabel = els.modalVocalizeBtn.innerHTML;
+      els.modalVocalizeBtn.disabled = true;
+      els.modalVocalizeBtn.innerHTML = '<span>⏳ جاري ضبط التشكيل والإعراب...</span>';
+      try {
+        const vocalized = await vocalizeArabicWithGemini(rawText);
+        textarea.value = vocalized;
+        showCommandToast('تم ضبط التشكيل الإعرابي للنص بنجاح!');
+      } catch (err) {
+        showCommandToast('تعذر الاتصال بمحرك التشكيل التلقائي حالياً.');
+      } finally {
+        els.modalVocalizeBtn.disabled = false;
+        els.modalVocalizeBtn.innerHTML = originalLabel;
+      }
+    });
+
+    els.autoVocalizeChapterBtn.addEventListener('click', async () => {
+      const chapter = getCurrentChapter();
+      els.autoVocalizeChapterBtn.disabled = true;
+      els.vocalizeSpinner.classList.remove('hidden');
+      try {
+        const joined = chapter.paragraphs.join('\n\n');
+        const vocalized = await vocalizeArabicWithGemini(joined);
+        chapter.paragraphs = vocalized.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+        state.showTashkeelVisual = true;
+        renderApp();
+        showCommandToast('تم ضبط التشكيل الإعرابي الكامل للفصل (الضمة والفتحة والكسرة والتنوين).');
+      } catch (err) {
+        showCommandToast('تعذر تحديث التشكيل الإعرابي حالياً.');
+      } finally {
+        els.autoVocalizeChapterBtn.disabled = false;
+        els.vocalizeSpinner.classList.add('hidden');
+      }
+    });
+
+    els.toggleTashkeelVisualBtn.addEventListener('click', () => {
+      state.showTashkeelVisual = !state.showTashkeelVisual;
+      renderApp();
+      showCommandToast(
+        state.showTashkeelVisual
+          ? 'تم إظهار علامات التشكيل الإعرابي.'
+          : 'تم إخفاء التشكيل بصرياً مع الإبقاء على النطق الإعرابي الصحيح أثناء القراءة.'
+      );
+    });
+
+    els.txtFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('customContentInput').value = ev.target.result;
+        if (!document.getElementById('customTitleInput').value) {
+          document.getElementById('customTitleInput').value = file.name.replace(/\.txt$/i, '');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    els.customBookForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const title = document.getElementById('customTitleInput').value.trim();
+      const lang = document.getElementById('customLangSelect').value;
+      const rawContent = document.getElementById('customContentInput').value.trim();
+
+      if (!title || !rawContent) return;
+
+      const sections = rawContent.split(/^###\s+/m).filter(Boolean);
+      const chapters = sections.map((sec, idx) => {
+        const lines = sec.split('\n');
+        const hasExplicitHeading = rawContent.trim().startsWith('###') || sections.length > 1;
+        const chTitle = hasExplicitHeading ? lines[0].trim() : (lang === 'ar' ? `الفصل ${idx + 1}` : lang === 'tr' ? `Bölüm ${idx + 1}` : `Chapter ${idx + 1}`);
+        const bodyText = hasExplicitHeading ? lines.slice(1).join('\n') : sec;
+        const paragraphs = bodyText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+        return {
+          title: chTitle,
+          paragraphs: paragraphs.length ? paragraphs : [bodyText.trim()]
+        };
+      });
+
+      const newBook = {
+        id: `custom-${Date.now()}`,
+        lang,
+        dir: lang === 'ar' ? 'rtl' : 'ltr',
+        category: lang === 'ar' ? 'كتاب مخصص' : lang === 'tr' ? 'Özel Kitap' : 'Custom Book',
+        title,
+        author: lang === 'ar' ? 'مكتبتي' : lang === 'tr' ? 'Kütüphanem' : 'Personal Import',
+        chapters
+      };
+
+      LIBRARY_DATA[lang].push(newBook);
+      els.customBookModal.classList.add('hidden');
+      els.customBookForm.reset();
+
+      stopSpeech(true);
+      state.lang = lang;
+      state.bookIndex = LIBRARY_DATA[lang].length - 1;
+      state.chapterIndex = 0;
+      renderApp();
+      showCommandToast(`Added "${title}" to your ${lang.toUpperCase()} library.`);
+    });
+
+    // ==========================================
+    // 9B. BOOK PAGE / PHOTO OCR SCANNER HANDLERS
+    // ==========================================
+    let uploadedPhotoBase64 = '';
+    let uploadedPhotoMime = 'image/jpeg';
+
+    function detectTextLanguage(text) {
+      if (/[\u0600-\u06FF]/.test(text)) return 'ar';
+      if (/[ğüşöçıİĞÜŞÖÇ]/.test(text)) return 'tr';
+      return state.lang || 'en';
+    }
+
+    els.openPhotoScanBtn.addEventListener('click', () => {
+      els.photoLangSelect.value = state.lang;
+      els.photoScanModal.classList.remove('hidden');
+    });
+
+    els.closePhotoScanBtn.addEventListener('click', () => {
+      els.photoScanModal.classList.add('hidden');
+    });
+
+    els.choosePhotoBtn.addEventListener('click', () => {
+      els.photoFileInput.click();
+    });
+
+    els.photoFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      uploadedPhotoMime = file.type || 'image/jpeg';
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        uploadedPhotoBase64 = dataUrl.split(',')[1];
+        els.photoPreviewImg.src = dataUrl;
+        els.photoPreviewContainer.classList.remove('hidden');
+        els.extractPhotoTextBtn.disabled = false;
+        els.photoStatusNote.textContent = `Loaded "${file.name}". Click "Extract & Prepare Text" to transcribe.`;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.extractPhotoTextBtn.addEventListener('click', async () => {
+      if (!uploadedPhotoBase64) return;
+      els.extractPhotoTextBtn.disabled = true;
+      els.photoExtractSpinner.classList.remove('hidden');
+      els.photoStatusNote.textContent = 'Reading page image and preparing clean text...';
+
+      try {
+        const chosenLang = els.photoLangSelect.value;
+        const extracted = await extractTextFromBookPhoto(uploadedPhotoBase64, uploadedPhotoMime, chosenLang);
+        const detected = chosenLang === 'auto' ? detectTextLanguage(extracted) : chosenLang;
+
+        els.extractedTextArea.value = extracted;
+        els.extractedTextArea.setAttribute('dir', detected === 'ar' ? 'rtl' : 'ltr');
+        els.detectedLangBadge.textContent = detected === 'ar' ? 'العربية (مع التشكيل)' : detected === 'tr' ? 'Türkçe' : 'English';
+        els.extractedResultBox.classList.remove('hidden');
+        els.photoStatusNote.textContent = 'Text extracted! Read immediately or open inside the BTN3 reader.';
+      } catch (err) {
+        els.photoStatusNote.textContent = `Could not extract text: ${err.message}`;
+      } finally {
+        els.extractPhotoTextBtn.disabled = false;
+        els.photoExtractSpinner.classList.add('hidden');
+      }
+    });
+
+    els.readExtractedNowBtn.addEventListener('click', () => {
+      const text = els.extractedTextArea.value.trim();
+      if (!text) return;
+      const detected = els.photoLangSelect.value === 'auto' ? detectTextLanguage(text) : els.photoLangSelect.value;
+      if (state.lang !== detected) {
+        switchLanguage(detected);
+      }
+      els.photoScanModal.classList.add('hidden');
+      speakSelectedSnippet(text);
+    });
+
+    els.saveExtractedToBookBtn.addEventListener('click', () => {
+      const text = els.extractedTextArea.value.trim();
+      if (!text) return;
+      const lang = els.photoLangSelect.value === 'auto' ? detectTextLanguage(text) : els.photoLangSelect.value;
+      const titleInput = els.photoTitleInput.value.trim();
+      const title = titleInput || (
+        lang === 'ar' ? `صفحة مصوّرة (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` :
+        lang === 'tr' ? `Taranan Sayfa (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` :
+        `Scanned Page (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
+      );
+
+      const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
+      const scannedBook = {
+        id: `scan-${Date.now()}`,
+        lang,
+        dir: lang === 'ar' ? 'rtl' : 'ltr',
+        category: lang === 'ar' ? 'قراءة من صورة' : lang === 'tr' ? 'Fotoğraftan Okuma' : 'Page Photo Scan',
+        title,
+        author: 'BTN3 Optical Reader',
+        chapters: [{
+          title: lang === 'ar' ? 'النص المستخرج من الصورة' : lang === 'tr' ? 'Fotoğraftan Çıkarılan Metin' : 'Scanned Page Content',
+          paragraphs: paragraphs.length ? paragraphs : [text]
+        }]
+      };
+
+      LIBRARY_DATA[lang].push(scannedBook);
+      els.photoScanModal.classList.add('hidden');
+
+      stopSpeech(true);
+      state.lang = lang;
+      state.bookIndex = LIBRARY_DATA[lang].length - 1;
+      state.chapterIndex = 0;
+      renderApp();
+      setTimeout(() => speakSentence(0), 150);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!document.getElementById('personalLockOverlay').classList.contains('hidden')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        togglePlayPause();
+      }
+    });
+
+    // ==========================================
+    // 10. PERSONAL OWNER LOCK & PERMISSION GATE
+    // ==========================================
+    const LOCK_STORAGE_KEY = 'btn3_owner_passcode_hash';
+    const LOCK_HINT_KEY = 'btn3_owner_passcode_hint';
+
+    function hashPasscode(str) {
+      const normalized = String(str || '');
+      let hash = 2166136261;
+      for (let i = 0; i < normalized.length; i++) {
+        hash ^= normalized.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    function initPersonalLock() {
+      const overlay = document.getElementById('personalLockOverlay');
+      const setupForm = document.getElementById('lockSetupForm');
+      const unlockForm = document.getElementById('lockUnlockForm');
+      const subtitle = document.getElementById('lockSubtitle');
+      const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
+      const savedHint = localStorage.getItem(LOCK_HINT_KEY);
+
+      overlay.classList.remove('hidden');
+      if (!savedHash) {
+        subtitle.textContent = 'First-Time Owner Setup • Secure Your Personal Library';
+        setupForm.classList.remove('hidden');
+        unlockForm.classList.add('hidden');
+      } else {
+        subtitle.textContent = 'Locked • Owner Permission Required to Access BTN3';
+        setupForm.classList.add('hidden');
+        unlockForm.classList.remove('hidden');
+        const hintEl = document.getElementById('lockHintDisplay');
+        if (savedHint) {
+          hintEl.textContent = `Owner Hint: ${savedHint}`;
+          hintEl.classList.remove('hidden');
+        } else {
+          hintEl.classList.add('hidden');
+        }
+      }
+    }
+
+    document.getElementById('lockSetupForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const pass = document.getElementById('setupPasscodeInput').value;
+      const hint = document.getElementById('setupHintInput').value.trim();
+      if (pass.trim().length < 4) return;
+      localStorage.setItem(LOCK_STORAGE_KEY, hashPasscode(pass));
+      if (hint) localStorage.setItem(LOCK_HINT_KEY, hint);
+      document.getElementById('setupPasscodeInput').value = '';
+      document.getElementById('lockErrorMsg').classList.add('hidden');
+      document.getElementById('personalLockOverlay').classList.add('hidden');
+      showCommandToast('Personal lock enabled. BTN3 is now protected under your passcode.');
+    });
+
+    document.getElementById('lockUnlockForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const entered = document.getElementById('unlockPasscodeInput').value;
+      const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
+      const errEl = document.getElementById('lockErrorMsg');
+
+      if (!savedHash || hashPasscode(entered) === savedHash || hashPasscode(entered.trim()) === savedHash) {
+        errEl.classList.add('hidden');
+        document.getElementById('unlockPasscodeInput').value = '';
+        document.getElementById('guestRequestBanner').classList.add('hidden');
+        document.getElementById('personalLockOverlay').classList.add('hidden');
+        showCommandToast('Welcome back, Owner. Access granted.');
+      } else {
+        errEl.textContent = 'Access denied. Passcode did not match—or click "Reset Passcode" if you need to set a new one.';
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('lockAppNowBtn').addEventListener('click', () => {
+      stopSpeech(false);
+      initPersonalLock();
+    });
+
+    document.getElementById('requestPermissionBtn').addEventListener('click', () => {
+      document.getElementById('guestRequestBanner').classList.remove('hidden');
+    });
+
+    document.getElementById('resetOwnerPasscodeBtn').addEventListener('click', () => {
+      localStorage.removeItem(LOCK_STORAGE_KEY);
+      localStorage.removeItem(LOCK_HINT_KEY);
+      document.getElementById('lockErrorMsg').classList.add('hidden');
+      document.getElementById('guestRequestBanner').classList.add('hidden');
+      initPersonalLock();
+      showCommandToast('Owner passcode cleared. Create your new personal passcode.');
+    });
+
+    // Initialize Application & Personal Security Gate
+    (function setupDynamicManifest() {
+      const manifestLink = document.getElementById('pwaManifestLink');
+      if (!manifestLink) return;
+      const svgIcon = encodeURIComponent(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#050b1a"/><path d="M16 24C21 22 27 23 32 26C37 23 43 22 48 24V44C43 42 37 43 32 46C27 43 21 42 16 44V24Z" stroke="#FFFFFF" stroke-width="2.4" fill="none"/><path d="M32 26V46" stroke="#38BDF8" stroke-width="2"/><path d="M23 17C26 14 38 14 41 17" stroke="#38BDF8" stroke-width="2.2" fill="none"/></svg>'
+      );
+      const manifest = {
+        name: 'BTN3 — Multilingual Voice Book Reader',
+        short_name: 'BTN3',
+        start_url: '.',
+        scope: '.',
+        display: 'standalone',
+        background_color: '#050b1a',
+        theme_color: '#050b1a',
+        description: 'Personal voice book & page photo reader for English, Turkish, and Arabic.',
+        icons: [
+          {
+            src: `data:image/svg+xml,${svgIcon}`,
+            sizes: 'any',
+            type: 'image/svg+xml',
+            purpose: 'any maskable'
+          }
+        ]
+      };
+      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+      manifestLink.href = URL.createObjectURL(blob);
+
+      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
+        const swCode = `
+          self.addEventListener('install', (event) => {
+            self.skipWaiting();
+          });
+          self.addEventListener('activate', (event) => {
+            event.waitUntil(self.clients.claim());
+          });
+          self.addEventListener('fetch', (event) => {
+            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
+          });
+        `;
+        const swBlob = new Blob([swCode], { type: 'application/javascript' });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      }
+    })();
+
+    let deferredMobileInstallPrompt = null;
+    const installHelpModal = document.getElementById('installHelpModal');
+    const triggerNativeInstallBtn = document.getElementById('triggerNativeInstallBtn');
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredMobileInstallPrompt = e;
+      triggerNativeInstallBtn?.classList.remove('hidden');
+    });
+
+    async function promptInstallOrOpenModal() {
+      if (deferredMobileInstallPrompt) {
+        deferredMobileInstallPrompt.prompt();
+        const choice = await deferredMobileInstallPrompt.userChoice;
+        deferredMobileInstallPrompt = null;
+        triggerNativeInstallBtn?.classList.add('hidden');
+        if (choice.outcome === 'accepted') {
+          showCommandToast('BTN3 is being installed to your device.');
+          return;
+        }
+      }
+      installHelpModal?.classList.remove('hidden');
+    }
+
+    document.getElementById('mobileInstallBtn')?.addEventListener('click', promptInstallOrOpenModal);
+    triggerNativeInstallBtn?.addEventListener('click', promptInstallOrOpenModal);
+    document.getElementById('closeInstallHelpBtn')?.addEventListener('click', () => installHelpModal?.classList.add('hidden'));
+    document.getElementById('doneInstallHelpBtn')?.addEventListener('click', () => installHelpModal?.classList.add('hidden'));
+
+    document.getElementById('downloadHtmlFileBtn')?.addEventListener('click', () => {
+      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'btn3-voice-reader.html';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showCommandToast('Downloaded btn3-voice-reader.html');
+    });
+
+    renderApp();
+    initPersonalLock();
+  </script>
+</body>
+</html>
