@@ -496,7 +496,210 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 id="chapterHeading" class="text-xl sm:text-2xl font-semibold reader-serif">Chapter 1</h2>
         <div class="flex flex-wrap items-center gap-2">
-          <!-- Quick Smart Document Actions -->
+          <button type="button" id="readChapterBtn" class="px-3.5 py-1.5 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
+            <span>▶</span>
+            <span id="lblReadThisChapter">Read Chapter</span>
+          </button>
+          <button type="button" id="quickVoiceSummaryBtn" class="px-3 py-1.5 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
+            🎧 Voice Summary
+          </button>
+          <button type="button" id="quickSimplifyBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition">
+            ✨ Simplify
+          </button>
+          <button type="button" id="openPhotoScanBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition">
+            📷 Scan Page
+          </button>
+        </div>
+      </div>
+
+      <!-- Arabic Tashkeel / I'rab Toolbar -->
+      <div id="arabicTashkeelToolbar" class="hidden mb-5 p-3 rounded-2xl surface-panel border border-theme flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="font-semibold accent-text">التشكيل والإعراب العربي</span>
+          <span class="text-muted text-[11px]">Full case vowelization for accurate reading</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" id="autoVocalizeChapterBtn" class="px-3 py-1.5 rounded-xl accent-bg font-semibold hover:opacity-90 transition flex items-center gap-1.5">
+            <span>Auto-Vocalize (I'rab)</span>
+            <span id="vocalizeSpinner" class="hidden w-3 h-3 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+          </button>
+          <button type="button" id="toggleTashkeelVisualBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme font-medium hover:opacity-85 transition">
+            Toggle Diacritics
+          </button>
+        </div>
+      </div>
+
+      <!-- Reader Paragraphs Container -->
+      <article id="readerContent" class="reader-serif space-y-5 leading-relaxed select-text" style="font-size: 19px;"></article>
+
+      <!-- Chapter Navigation Footer -->
+      <div class="mt-10 pt-6 border-t border-theme flex items-center justify-between gap-3 text-xs sm:text-sm">
+        <button type="button" id="prevChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme font-medium disabled:opacity-40 hover:opacity-85 transition">
+          ← Previous
+        </button>
+        <span id="chapterProgressText" class="text-muted font-medium">Chapter 1 of 3</span>
+        <button type="button" id="nextChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme font-medium disabled:opacity-40 hover:opacity-85 transition">
+          Next →
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Bottom Sticky Voice Playback & Voice Selector Dock -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 surface-panel border-t border-theme backdrop-blur-md bg-opacity-95 px-3 sm:px-6 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Transport Controls & Waveform -->
+      <div class="flex items-center gap-2">
+        <button type="button" id="prevSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-bold" title="Previous Sentence">
+          ⏮
+        </button>
+        <button type="button" id="playPauseBtn" class="px-4 py-2 rounded-xl accent-bg text-xs sm:text-sm font-semibold hover:opacity-90 transition flex items-center gap-1.5 shadow-sm">
+          <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+          <span id="playPauseLabel">Play</span>
+        </button>
+        <button type="button" id="stopBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-bold" title="Stop Reading">
+          ⏹
+        </button>
+        <button type="button" id="nextSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-bold" title="Next Sentence">
+          ⏭
+        </button>
+
+        <div id="waveformBox" class="eq-paused hidden sm:flex items-end gap-0.5 h-5 px-2">
+          <span class="eq-bar w-1 h-4 rounded-full accent-bg" style="animation-delay:0s"></span>
+          <span class="eq-bar w-1 h-5 rounded-full accent-bg" style="animation-delay:0.15s"></span>
+          <span class="eq-bar w-1 h-3 rounded-full accent-bg" style="animation-delay:0.3s"></span>
+          <span class="eq-bar w-1 h-5 rounded-full accent-bg" style="animation-delay:0.1s"></span>
+        </div>
+
+        <div class="hidden lg:block min-w-0 max-w-xs">
+          <div id="playerStatusTitle" class="text-xs font-semibold truncate">Ready to read</div>
+          <div id="playerStatusSub" class="text-[11px] text-muted truncate">Click Play, highlight text, or issue a command</div>
+        </div>
+      </div>
+
+      <!-- Voice Selector, Speed & Studio Toggle -->
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <select id="voiceSelect" class="max-w-[200px] sm:max-w-[240px] px-2.5 py-1.5 rounded-xl card-panel border border-theme text-xs truncate">
+          <option value="ai:Orus">Orus — Deep Bass Narrator</option>
+        </select>
+
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl card-panel border border-theme">
+          <span class="text-muted text-[11px]">Speed</span>
+          <input id="rateSlider" type="range" min="0.5" max="1.8" step="0.05" value="0.90" class="w-16 sm:w-20 cursor-pointer" />
+          <span id="rateValue" class="font-mono text-[11px] w-8 text-end">0.9x</span>
+        </div>
+
+        <button type="button" id="testVoiceBtn" class="px-2.5 py-1.5 rounded-xl accent-soft-bg font-semibold hover:opacity-90 transition">
+          Test Voice
+        </button>
+
+        <button type="button" id="toggleVoiceStudioBtn" class="px-2.5 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 font-semibold transition">
+          🎛 Studio
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable Voice Studio Controls (Pitch, Volume, All Voices) -->
+    <div id="voiceStudioPanel" class="hidden max-w-7xl mx-auto mt-2.5 pt-2.5 border-t border-theme flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="flex flex-wrap items-center gap-4">
+        <div class="flex items-center gap-1.5">
+          <span class="text-muted">Studio Voice:</span>
+          <select id="voiceSelectStudio" class="px-2 py-1 rounded-lg card-panel border border-theme text-xs"></select>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-muted">Speed:</span>
+          <input id="rateSliderStudio" type="range" min="0.5" max="1.8" step="0.05" value="0.90" class="w-20 cursor-pointer" />
+          <span id="rateValueStudio" class="font-mono text-[11px]">0.90x</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-muted">Pitch:</span>
+          <input id="pitchSlider" type="range" min="0.5" max="1.5" step="0.02" value="0.72" class="w-20 cursor-pointer" />
+          <span id="pitchValue" class="font-mono text-[11px]">0.72</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="text-muted">Volume:</span>
+          <input id="volumeSlider" type="range" min="0.1" max="1" step="0.05" value="1" class="w-20 cursor-pointer" />
+          <span id="volumeValue" class="font-mono text-[11px]">100%</span>
+        </div>
+      </div>
+      <label class="flex items-center gap-1.5 cursor-pointer text-muted">
+        <input id="showAllVoicesCheckbox" type="checkbox" class="rounded" />
+        <span>Show all OS voices</span>
+      </label>
+    </div>
+  </footer>
+
+  <!-- Modal: Add Document (PDF, Word .docx, PowerPoint .pptx, or Text) -->
+  <div id="customBookModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">Add PDF, Word (.docx), PowerPoint (.pptx) or Text</h3>
+          <p class="text-xs text-muted">Upload everyday documents or paste text to read aloud and chat with AI.</p>
+        </div>
+        <button type="button" id="closeCustomBookBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <form id="customBookForm" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div>
+            <label class="block text-muted mb-1">Document / Book Title</label>
+            <input id="customTitleInput" type="text" placeholder="e.g., Quarterly Report or Lecture Notes" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
+          </div>
+          <div>
+            <label class="block text-muted mb-1">Language</label>
+            <select id="customLangSelect" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme">
+              <option value="en">English</option>
+              <option value="tr">Türkçe (Turkish)</option>
+              <option value="ar">العربية (Arabic)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-2xl surface-panel border border-dashed border-theme flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs">
+            <div class="font-semibold">Upload File (.pdf, .docx, .pptx, .txt)</div>
+            <div id="pdfImportStatusText" class="text-[11px] text-muted">Extracts text into clean readable sections.</div>
+          </div>
+          <label class="px-3.5 py-2 rounded-xl accent-soft-bg text-xs font-semibold cursor-pointer hover:opacity-90 transition">
+            <span>Choose File</span>
+            <input id="bookFileInput" type="file" accept=".pdf,.docx,.pptx,.txt,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-presentationml.presentation,text/plain" class="hidden" />
+          </label>
+        </div>
+        <div id="pdfImportStatus" class="hidden text-xs text-sky-300"></div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs text-muted">Document Text (Editable)</label>
+            <button type="button" id="modalVocalizeBtn" class="text-[11px] accent-text hover:underline font-medium">Auto-Vowelize Arabic</button>
+          </div>
+          <textarea id="customContentInput" rows="7" dir="auto" required placeholder="Paste text here or choose a PDF, Word (.docx), or PowerPoint (.pptx) file above..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancelCustomBookBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs font-semibold">Cancel</button>
+          <button type="submit" id="saveCustomBookBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">Save to Library</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Smart AI Document & Voice Assistant -->
+  <div id="assistantModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <span class="accent-text">✨</span>
+            <span>BTN3 Smart Document & Voice Assistant</span>
+          </h3>
+          <p class="text-xs text-muted">Summarize presentations & PDFs, simplify complex sections, extract key info, or ask questions.</p>
+        </div>
+        <button type="button" id="closeAssistantBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <!-- Quick Smart Document Actions -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
         <button type="button" id="assistantSummarizeBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-sky-400 font-semibold text-start transition">
           📌 Summarize Document
@@ -543,6 +746,39 @@
         <div id="assistantResponseText" dir="auto" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-[var(--text-primary)] max-h-60 overflow-y-auto">
           Select a document on the left or upload a PDF, Word (.docx), or PowerPoint (.pptx) file, then tap Summarize, Simplify, Extract Key Info, or type/speak a question.
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Command Guide -->
+  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <h3 class="text-base sm:text-lg font-bold">Voice & Text Commands (EN / TR / AR)</h3>
+        <button type="button" id="closeGuideBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+      <div class="space-y-2 text-xs text-muted leading-relaxed">
+        <p><strong class="text-[var(--text-primary)]">Read Chapter:</strong> "Read chapter 2", "Bölüm 2’yi oku", "اقرأ الفصل الثاني"</p>
+        <p><strong class="text-[var(--text-primary)]">Read Selection:</strong> Highlight any words on the page, then say or type "Read selection" / "Seçili yeri oku" / "اقرأ المحدد".</p>
+        <p><strong class="text-[var(--text-primary)]">Playback:</strong> "Play" / "Oku" / "تشغيل", "Pause" / "Duraklat" / "توقف", "Next" / "Sonraki" / "التالي".</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Install / Save BTN3 -->
+  <div id="installHelpModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <h3 class="text-base sm:text-lg font-bold">Install & Save BTN3</h3>
+        <button type="button" id="closeInstallHelpBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-muted leading-relaxed">
+        On an <code class="text-sky-300">https://</code> link, use your browser's <strong>Install app</strong> or <strong>Add to Home Screen</strong> option. You can also download a standalone HTML copy below.
+      </p>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+        <button type="button" id="triggerNativeInstallBtn" class="hidden px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Install BTN3 App</button>
+        <button type="button" id="downloadHtmlFileBtn" class="px-4 py-2 rounded-xl accent-soft-bg text-xs font-semibold">Download HTML Copy</button>
+        <button type="button" id="doneInstallHelpBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs font-semibold">Close</button>
       </div>
     </div>
   </div>
@@ -1005,6 +1241,21 @@
       { id: 'ai:Kore', voiceName: 'Kore', label: 'Kore — Crisp Clear Articulation (TR / AR / EN)', tone: 'natural', deep: false },
       { id: 'ai:Aoede', voiceName: 'Aoede', label: 'Aoede — Smooth Literary Voice (TR / AR / EN)', tone: 'natural', deep: false }
     ];
+
+    function loadVoices() {
+      try {
+        if ('speechSynthesis' in window) {
+          state.voices = window.speechSynthesis.getVoices() || [];
+        }
+      } catch (_) {
+        state.voices = [];
+      }
+      populateVoicesForLanguage();
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
 
     function base64ToArrayBuffer(base64) {
       const binaryString = atob(base64);
@@ -1637,414 +1888,441 @@
       renderLibraryAndChapters();
       renderChapterReader();
       populateVoicesForLanguage();
+      if (els.rateSlider) els.rateSlider.value = String(state.rate);
+      if (els.rateValue) els.rateValue.textContent = `${state.rate.toFixed(1)}x`;
+      if (els.rateSliderStudio) els.rateSliderStudio.value = String(state.rate);
+      if (els.rateValueStudio) els.rateValueStudio.textContent = `${state.rate.toFixed(2)}x`;
+      if (els.pitchSlider) els.pitchSlider.value = String(state.pitch);
+      if (els.pitchValue) els.pitchValue.textContent = state.pitch.toFixed(2);
+      if (els.volumeSlider) els.volumeSlider.value = String(state.volume);
+      if (els.volumeValue) els.volumeValue.textContent = `${Math.round(state.volume * 100)}%`;
     }
 
-    document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
+    async function speakSingleSentence(index, genId) {
+      if (genId !== state.speechGenerationId || !state.isPlaying) return;
+      if (index < 0 || index >= state.sentences.length) {
         stopSpeech(true);
-        state.lang = btn.dataset.lang;
-        state.bookIndex = 0;
-        state.chapterIndex = 0;
-        renderApp();
-      });
-    });
-
-    els.prevChapterBtn?.addEventListener('click', () => {
-      if (state.chapterIndex > 0) {
-        stopSpeech(true);
-        state.chapterIndex -= 1;
-        renderApp();
+        if (els.playerStatusTitle) els.playerStatusTitle.textContent = 'Finished reading';
+        return;
       }
-    });
 
-    els.nextChapterBtn?.addEventListener('click', () => {
-      const book = getCurrentBook();
-      if (state.chapterIndex < book.chapters.length - 1) {
-        stopSpeech(true);
-        state.chapterIndex += 1;
-        renderApp();
+      state.currentSentenceIndex = index;
+      highlightSentence(index);
+      const sentenceObj = state.sentences[index];
+      const textToSpeak = (sentenceObj?.spokenText || sentenceObj?.text || '').trim();
+      if (!textToSpeak) {
+        speakSingleSentence(index + 1, genId);
+        return;
       }
-    });
 
-    els.toggleSidebarBtn?.addEventListener('click', () => {
-      els.sidebar?.classList.toggle('hidden');
-    });
+      if (els.playerStatusTitle) els.playerStatusTitle.textContent = `Reading sentence ${index + 1} of ${state.sentences.length}`;
+      if (els.playerStatusSub) els.playerStatusSub.textContent = textToSpeak.slice(0, 80);
 
-    els.toggleSettingsBtn?.addEventListener('click', () => {
-      document.getElementById('settingsPopover')?.classList.toggle('hidden');
-    });
-
-    document.getElementById('closeSettingsBtn')?.addEventListener('click', () => {
-      document.getElementById('settingsPopover')?.classList.add('hidden');
-    });
-
-    document.querySelectorAll('.theme-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.theme = btn.dataset.themeChoice || 'navy';
-        document.body.setAttribute('data-theme', state.theme);
-      });
-    });
-
-    document.querySelectorAll('.font-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        state.fontFamily = btn.dataset.fontChoice || 'serif';
-        renderChapterReader();
-      });
-    });
-
-    const fontSlider = document.getElementById('fontSizeSlider');
-    const fontSizeVal = document.getElementById('fontSizeValue');
-    fontSlider?.addEventListener('input', () => {
-      state.fontSize = parseInt(fontSlider.value, 10) || 19;
-      if (fontSizeVal) fontSizeVal.textContent = `${state.fontSize}px`;
-      if (els.readerContent) els.readerContent.style.fontSize = `${state.fontSize}px`;
-    });
-
-    document.getElementById('openGuideBtn')?.addEventListener('click', () => {
-      document.getElementById('guideModal')?.classList.remove('hidden');
-    });
-
-    document.getElementById('closeGuideBtn')?.addEventListener('click', () => {
-      document.getElementById('guideModal')?.classList.add('hidden');
-    });
-
-    els.openCustomBookBtn?.addEventListener('click', () => {
-      els.customBookModal?.classList.remove('hidden');
-    });
-
-    els.closeCustomBookBtn?.addEventListener('click', () => {
-      els.customBookModal?.classList.add('hidden');
-    });
-
-    els.cancelCustomBookBtn?.addEventListener('click', () => {
-      els.customBookModal?.classList.add('hidden');
-    });
-
-    els.openAssistantBtn?.addEventListener('click', () => {
-      els.assistantModal?.classList.remove('hidden');
-    });
-
-    els.closeAssistantBtn?.addEventListener('click', () => {
-      els.assistantModal?.classList.add('hidden');
-    });
-
-    let lastAssistantReplyText = '';
-
-    async function runAssistantMode(mode, question = '') {
-      if (!els.assistantResponseText || !els.assistantResponseLabel) return;
-      els.assistantSpinner?.classList.remove('hidden');
-      const labels = {
-        summarize: 'Summarizing document...',
-        simplify: 'Simplifying current section...',
-        extract: 'Extracting key information...',
-        chat: 'Answering your question...'
-      };
-      const doneLabels = {
-        summarize: '📌 Document Summary',
-        simplify: '💡 Simplified Section',
-        extract: '🔍 Extracted Key Information',
-        chat: '💬 Assistant Answer'
-      };
-      els.assistantResponseLabel.textContent = labels[mode] || 'Working...';
-      els.assistantResponseText.textContent = 'Thinking through your document...';
-
-      try {
-        const reply = await askDocumentAssistant(mode, question);
-        lastAssistantReplyText = reply;
-        els.assistantResponseLabel.textContent = doneLabels[mode] || 'Assistant Response';
-        els.assistantResponseText.textContent = reply;
-      } catch (err) {
-        els.assistantResponseLabel.textContent = 'Assistant Notice';
-        els.assistantResponseText.textContent = `Could not reach the assistant right now (${err?.message || 'network or key issue'}). You can still read or edit any text directly in the reader.`;
-      } finally {
-        els.assistantSpinner?.classList.add('hidden');
-      }
-    }
-
-    function speakTextImmediately(text) {
-      const clean = (text || '').trim();
-      if (!clean) return;
-      stopSpeech(true);
-      const genId = ++state.speechGenerationId;
-      state.isPlaying = true;
-      state.isPaused = false;
-      updatePlayerUI();
-      if (els.playerStatusTitle) els.playerStatusTitle.textContent = 'AI Assistant Voice';
-      if (els.playerStatusSub) els.playerStatusSub.textContent = clean.slice(0, 75) + (clean.length > 75 ? '…' : '');
-
-      const finishPlayback = () => {
-        if (genId !== state.speechGenerationId) return;
-        state.isPlaying = false;
-        state.isPaused = false;
-        updatePlayerUI();
+      const advanceNext = () => {
+        if (genId !== state.speechGenerationId || !state.isPlaying) return;
+        speakSingleSentence(index + 1, genId);
       };
 
       if (state.selectedVoiceURI.startsWith('ai:')) {
         const voiceName = state.selectedVoiceURI.replace(/^ai:/, '') || 'Orus';
-        synthesizeStudioAIVoice(clean, state.lang, voiceName, state.tonePreset)
-          .then((url) => {
-            if (genId !== state.speechGenerationId) return;
-            const audio = new Audio(url);
-            audio.playbackRate = Math.min(3.5, Math.max(0.25, state.rate));
-            audio.volume = Math.min(1.0, Math.max(0.1, state.volume));
-            state.activeAudioEl = audio;
-            audio.onended = finishPlayback;
-            audio.onerror = finishPlayback;
-            audio.play().catch(finishPlayback);
-          })
-          .catch(() => {
-            if (genId !== state.speechGenerationId || !('speechSynthesis' in window)) {
-              finishPlayback();
-              return;
-            }
-            const utter = new SpeechSynthesisUtterance(clean);
-            utter.lang = state.lang === 'tr' ? 'tr-TR' : state.lang === 'ar' ? 'ar-SA' : 'en-US';
-            utter.rate = Math.min(2.5, Math.max(0.25, state.rate));
-            utter.pitch = state.pitch;
-            utter.volume = state.volume;
-            utter.onend = finishPlayback;
-            utter.onerror = finishPlayback;
-            window.speechSynthesis.speak(utter);
-          });
-      } else if ('speechSynthesis' in window) {
-        const utter = new SpeechSynthesisUtterance(clean);
+        try {
+          const url = await synthesizeStudioAIVoice(textToSpeak, state.lang, voiceName, state.tonePreset);
+          if (genId !== state.speechGenerationId || !state.isPlaying) return;
+          const audio = new Audio(url);
+          audio.playbackRate = Math.min(3.5, Math.max(0.25, state.rate));
+          audio.volume = Math.min(1.0, Math.max(0.1, state.volume));
+          state.activeAudioEl = audio;
+          audio.onended = advanceNext;
+          audio.onerror = advanceNext;
+          await audio.play();
+          return;
+        } catch (_) {
+          // Fall back to browser speechSynthesis below
+        }
+      }
+
+      if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(textToSpeak);
         const sysVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
         if (sysVoice) utter.voice = sysVoice;
         utter.lang = state.lang === 'tr' ? 'tr-TR' : state.lang === 'ar' ? 'ar-SA' : 'en-US';
         utter.rate = Math.min(2.5, Math.max(0.25, state.rate));
         utter.pitch = state.pitch;
         utter.volume = state.volume;
-        utter.onend = finishPlayback;
-        utter.onerror = finishPlayback;
+        utter.onend = advanceNext;
+        utter.onerror = advanceNext;
         window.speechSynthesis.speak(utter);
       } else {
-        finishPlayback();
+        advanceNext();
       }
     }
 
-    els.assistantSummarizeBtn?.addEventListener('click', () => runAssistantMode('summarize'));
-    els.assistantSimplifyBtn?.addEventListener('click', () => runAssistantMode('simplify'));
-    els.assistantExtractBtn?.addEventListener('click', () => runAssistantMode('extract'));
+    function startReadingFromSentence(startIndex = 0) {
+      if (!state.sentences.length) renderChapterReader();
+      if (!state.sentences.length) return;
+      stopSpeech(false);
+      const genId = ++state.speechGenerationId;
+      state.isPlaying = true;
+      state.isPaused = false;
+      updatePlayerUI();
+      const clamped = Math.max(0, Math.min(startIndex, state.sentences.length - 1));
+      speakSingleSentence(clamped, genId);
+    }
 
-    els.quickVoiceSummaryBtn?.addEventListener('click', async () => {
-      els.assistantModal?.classList.remove('hidden');
-      await runAssistantMode('summarize');
-      if (lastAssistantReplyText) speakTextImmediately(lastAssistantReplyText);
-    });
-
-    els.quickSimplifyBtn?.addEventListener('click', async () => {
-      els.assistantModal?.classList.remove('hidden');
-      await runAssistantMode('simplify');
-      if (lastAssistantReplyText) speakTextImmediately(lastAssistantReplyText);
-    });
-
-    els.assistantChatForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const q = els.assistantPromptInput?.value?.trim();
-      if (!q) return;
-      runAssistantMode('chat', q);
-    });
-
-    els.speakAssistantReplyBtn?.addEventListener('click', () => {
-      const textToSpeak = lastAssistantReplyText || els.assistantResponseText?.textContent || '';
-      speakTextImmediately(textToSpeak);
-    });
-
-    els.saveAssistantAsChapterBtn?.addEventListener('click', () => {
-      const textToSave = (lastAssistantReplyText || els.assistantResponseText?.textContent || '').trim();
-      if (!textToSave) return;
-      const book = getCurrentBook();
-      const paras = textToSave.split(/\n+/).map(p => p.trim()).filter(Boolean);
-      book.chapters.push({
-        title: `Assistant Note — ${getCurrentChapter().title}`,
-        paragraphs: paras.length ? paras : [textToSave]
-      });
-      if (book.isCustom || String(book.id || '').startsWith('custom-')) {
-        saveCustomBooksToStorage(customBooksByLang);
+    function togglePlayPause() {
+      if (state.isPlaying && !state.isPaused) {
+        state.isPaused = true;
+        try { state.activeAudioEl?.pause(); } catch (_) {}
+        try { if ('speechSynthesis' in window && window.speechSynthesis.speaking) window.speechSynthesis.pause(); } catch (_) {}
+        updatePlayerUI();
+        if (els.playerStatusTitle) els.playerStatusTitle.textContent = UI_STRINGS[state.lang]?.pause || 'Paused';
+      } else if (state.isPlaying && state.isPaused) {
+        state.isPaused = false;
+        try {
+          if (state.activeAudioEl) {
+            state.activeAudioEl.play();
+          } else if ('speechSynthesis' in window && window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+          } else {
+            startReadingFromSentence(state.currentSentenceIndex);
+            return;
+          }
+        } catch (_) {
+          startReadingFromSentence(state.currentSentenceIndex);
+          return;
+        }
+        updatePlayerUI();
+      } else {
+        startReadingFromSentence(state.currentSentenceIndex || 0);
       }
-      state.chapterIndex = book.chapters.length - 1;
-      els.assistantModal?.classList.add('hidden');
-      renderApp();
-      showCommandToast('Saved assistant output as a new section in this document.');
+    }
+
+    els.playPauseBtn?.addEventListener('click', togglePlayPause);
+    els.stopBtn?.addEventListener('click', () => stopSpeech(true));
+    els.readChapterBtn?.addEventListener('click', () => startReadingFromSentence(0));
+
+    els.prevSentenceBtn?.addEventListener('click', () => {
+      startReadingFromSentence(Math.max(0, state.currentSentenceIndex - 1));
     });
 
-    // Save custom/uploaded document from modal form
-    els.customBookForm?.addEventListener('submit', (e) => {
-      e.preventDefault();
+    els.nextSentenceBtn?.addEventListener('click', () => {
+      startReadingFromSentence(Math.min(Math.max(0, state.sentences.length - 1), state.currentSentenceIndex + 1));
+    });
+
+    const handleVoiceSelectionChange = (val) => {
+      if (!val) return;
+      state.selectedVoiceURI = val;
+      if (els.voiceSelect) els.voiceSelect.value = val;
+      if (els.voiceSelectStudio) els.voiceSelectStudio.value = val;
+      populateVoicesForLanguage();
+      if (state.isPlaying) {
+        startReadingFromSentence(state.currentSentenceIndex);
+      }
+    };
+
+    els.voiceSelect?.addEventListener('change', (e) => handleVoiceSelectionChange(e.target.value));
+    els.voiceSelectStudio?.addEventListener('change', (e) => handleVoiceSelectionChange(e.target.value));
+
+    els.showAllVoicesCheckbox?.addEventListener('change', (e) => {
+      state.showAllVoices = Boolean(e.target.checked);
+      populateVoicesForLanguage();
+    });
+
+    const handleRateChange = (val) => {
+      const num = parseFloat(val);
+      if (Number.isNaN(num)) return;
+      state.rate = num;
+      state.customRateOverrides[state.lang] = num;
+      if (els.rateSlider) els.rateSlider.value = String(num);
+      if (els.rateValue) els.rateValue.textContent = `${num.toFixed(1)}x`;
+      if (els.rateSliderStudio) els.rateSliderStudio.value = String(num);
+      if (els.rateValueStudio) els.rateValueStudio.textContent = `${num.toFixed(2)}x`;
+      if (state.activeAudioEl) {
+        state.activeAudioEl.playbackRate = Math.min(3.5, Math.max(0.25, num));
+      }
+    };
+
+    els.rateSlider?.addEventListener('input', (e) => handleRateChange(e.target.value));
+    els.rateSliderStudio?.addEventListener('input', (e) => handleRateChange(e.target.value));
+
+    els.pitchSlider?.addEventListener('input', (e) => {
+      const num = parseFloat(e.target.value);
+      if (Number.isNaN(num)) return;
+      state.pitch = num;
+      if (els.pitchValue) els.pitchValue.textContent = num.toFixed(2);
+    });
+
+    els.volumeSlider?.addEventListener('input', (e) => {
+      const num = parseFloat(e.target.value);
+      if (Number.isNaN(num)) return;
+      state.volume = num;
+      if (els.volumeValue) els.volumeValue.textContent = `${Math.round(num * 100)}%`;
+      if (state.activeAudioEl) {
+        state.activeAudioEl.volume = Math.min(1.0, Math.max(0.1, num));
+      }
+    });
+
+    els.testVoiceBtn?.addEventListener('click', () => {
+      const sample = state.lang === 'tr'
+        ? 'Merhaba, ben BTN3 sesli okuma asistanınızım. Metinlerinizi net ve doğal bir tonla okuyabilirim.'
+        : state.lang === 'ar'
+        ? 'أَهْلًا بِكَ فِي بِـي تِي إِن ثْرِي، أَقْرَأُ نُصُوصَكَ بِصَوْتٍ وَاضِحٍ وَمُعْرَبٍ.'
+        : 'Hello, I am BTN3, your personal document reader and voice assistant.';
+      speakTextImmediately(sample);
+    });
+
+    els.toggleVoiceStudioBtn?.addEventListener('click', () => {
+      els.voiceStudioPanel?.classList.toggle('hidden');
+    });
+
+    // Extract text from PDF, DOCX, PPTX, or TXT inside Add Doc modal
+    async function extractTextFromUploadedFile(file) {
+      const name = (file.name || '').toLowerCase();
+      if (name.endsWith('.txt') || file.type === 'text/plain') {
+        return await file.text();
+      }
+      if (name.endsWith('.pdf') || file.type === 'application/pdf') {
+        if (!window.pdfjsLib) throw new Error('PDF reader library not loaded.');
+        const buf = await file.arrayBuffer();
+        const pdf = await window.pdfjsLib.getDocument({ data: buf }).promise;
+        const pages = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const pageText = content.items.map(item => item.str || '').join(' ').replace(/\s+/g, ' ').trim();
+          if (pageText) pages.push(pageText);
+        }
+        return pages.join('\n\n');
+      }
+      if (name.endsWith('.docx')) {
+        if (!window.mammoth) throw new Error('Word (.docx) reader library not loaded.');
+        const buf = await file.arrayBuffer();
+        const res = await window.mammoth.extractRawText({ arrayBuffer: buf });
+        return (res.value || '').trim();
+      }
+      if (name.endsWith('.pptx')) {
+        if (!window.JSZip) throw new Error('PowerPoint (.pptx) reader library not loaded.');
+        const buf = await file.arrayBuffer();
+        const zip = await window.JSZip.loadAsync(buf);
+        const slideFiles = Object.keys(zip.files)
+          .filter(k => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+          .sort((a, b) => {
+            const na = parseInt(a.match(/\d+/)?.[0] || '0', 10);
+            const nb = parseInt(b.match(/\d+/)?.[0] || '0', 10);
+            return na - nb;
+          });
+        const slidesText = [];
+        for (const sf of slideFiles) {
+          const xmlStr = await zip.files[sf].async('string');
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlStr, 'application/xml');
+          const tNodes = Array.from(doc.getElementsByTagNameNS('*', 't'));
+          const line = tNodes.map(n => n.textContent || '').join(' ').replace(/\s+/g, ' ').trim();
+          if (line) slidesText.push(line);
+        }
+        return slidesText.join('\n\n');
+      }
+      return await file.text();
+    }
+
+    els.bookFileInput?.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
       const titleInput = document.getElementById('customTitleInput');
       const contentInput = document.getElementById('customContentInput');
-      const targetLang = els.customLangSelect?.value || state.lang || 'en';
-      const rawTitle = (titleInput?.value || '').trim() || 'Uploaded Document';
-      const rawText = (contentInput?.value || '').trim();
-      if (!rawText) return;
+      if (titleInput && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.[^/.]+$/, '');
+      }
+      if (els.pdfImportStatus) {
+        els.pdfImportStatus.classList.remove('hidden');
+        els.pdfImportStatus.textContent = `Extracting text from "${file.name}"...`;
+      }
+      try {
+        const extracted = await extractTextFromUploadedFile(file);
+        if (contentInput) contentInput.value = extracted;
+        if (els.pdfImportStatus) {
+          els.pdfImportStatus.textContent = extracted
+            ? `Loaded "${file.name}" (${extracted.split(/\s+/).filter(Boolean).length} words).`
+            : `No selectable text found in "${file.name}".`;
+        }
+      } catch (err) {
+        if (els.pdfImportStatus) {
+          els.pdfImportStatus.textContent = `Could not read file: ${err?.message || 'Unsupported format'}`;
+        }
+      }
+    });
 
-      const paragraphs = rawText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+    els.modalVocalizeBtn?.addEventListener('click', async () => {
+      const contentInput = document.getElementById('customContentInput');
+      if (!contentInput || !contentInput.value.trim()) return;
+      try {
+        contentInput.value = await vocalizeArabicWithGemini(contentInput.value.trim());
+      } catch (_) {}
+    });
+
+    els.autoVocalizeChapterBtn?.addEventListener('click', async () => {
+      const chapter = getCurrentChapter();
+      if (!chapter?.paragraphs?.length) return;
+      els.vocalizeSpinner?.classList.remove('hidden');
+      try {
+        const fullText = chapter.paragraphs.join('\n\n');
+        const vocalized = await vocalizeArabicWithGemini(fullText);
+        chapter.paragraphs = vocalized.split(/\n+/).map(p => p.trim()).filter(Boolean);
+        if (getCurrentBook().isCustom) saveCustomBooksToStorage(customBooksByLang);
+        renderChapterReader();
+      } catch (_) {}
+      finally {
+        els.vocalizeSpinner?.classList.add('hidden');
+      }
+    });
+
+    els.toggleTashkeelVisualBtn?.addEventListener('click', () => {
+      state.showTashkeelVisual = !state.showTashkeelVisual;
+      renderChapterReader();
+    });
+
+    // Command bar & voice command support
+    function executeCommandText(rawCmd) {
+      const cmd = (rawCmd || '').trim().toLowerCase();
+      if (!cmd) return;
+      if (cmd.includes('pause') || cmd.includes('duraklat') || cmd.includes('توقف')) {
+        if (state.isPlaying && !state.isPaused) togglePlayPause();
+        showCommandToast('Paused playback.');
+        return;
+      }
+      if (cmd.includes('stop') || cmd.includes('dur') || cmd.includes('إيقاف')) {
+        stopSpeech(true);
+        showCommandToast('Stopped playback.');
+        return;
+      }
+      if (cmd.includes('next') || cmd.includes('sonraki') || cmd.includes('التالي')) {
+        els.nextChapterBtn?.click();
+        return;
+      }
+      const chMatch = cmd.match(/(?:chapter|bölüm|الفصل)\s*(\d+)/i);
+      if (chMatch) {
+        const targetIdx = Math.max(0, parseInt(chMatch[1], 10) - 1);
+        const book = getCurrentBook();
+        if (targetIdx < book.chapters.length) {
+          state.chapterIndex = targetIdx;
+          renderApp();
+          startReadingFromSentence(0);
+          showCommandToast(`Reading ${book.chapters[targetIdx].title}`);
+          return;
+        }
+      }
+      startReadingFromSentence(state.currentSentenceIndex || 0);
+    }
+
+    document.getElementById('commandForm')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const inp = document.getElementById('commandInput');
+      if (!inp) return;
+      executeCommandText(inp.value);
+    });
+
+    function attachVoiceRecognition(btnEl, onResultText) {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec || !btnEl) return;
+      btnEl.addEventListener('click', () => {
+        try {
+          const rec = new SpeechRec();
+          rec.lang = state.lang === 'tr' ? 'tr-TR' : state.lang === 'ar' ? 'ar-SA' : 'en-US';
+          btnEl.classList.add('mic-listening');
+          rec.onresult = (ev) => {
+            const spoken = ev.results?.[0]?.[0]?.transcript || '';
+            if (spoken) onResultText(spoken);
+          };
+          rec.onend = () => btnEl.classList.remove('mic-listening');
+          rec.onerror = () => btnEl.classList.remove('mic-listening');
+          rec.start();
+        } catch (_) {
+          btnEl.classList.remove('mic-listening');
+        }
+      });
+    }
+
+    attachVoiceRecognition(document.getElementById('micCommandBtn'), (spoken) => {
+      const inp = document.getElementById('commandInput');
+      if (inp) inp.value = spoken;
+      executeCommandText(spoken);
+    });
+
+    attachVoiceRecognition(els.assistantMicBtn, (spoken) => {
+      if (els.assistantPromptInput) els.assistantPromptInput.value = spoken;
+      runAssistantMode('chat', spoken);
+    });
+
+    // Photo scan modal wiring
+    let pendingPhotoBase64 = '';
+    let pendingPhotoMime = 'image/jpeg';
+
+    els.openPhotoScanBtn?.addEventListener('click', () => {
+      els.photoScanModal?.classList.remove('hidden');
+    });
+    els.closePhotoScanBtn?.addEventListener('click', () => {
+      els.photoScanModal?.classList.add('hidden');
+    });
+    els.choosePhotoBtn?.addEventListener('click', () => {
+      els.photoFileInput?.click();
+    });
+    els.photoFileInput?.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      pendingPhotoMime = file.type || 'image/jpeg';
+      const reader = new FileReader();
+      reader.onload = () => {
+        const dataUrl = String(reader.result || '');
+        const commaIdx = dataUrl.indexOf(',');
+        pendingPhotoBase64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : '';
+        if (els.photoPreviewImg) els.photoPreviewImg.src = dataUrl;
+        els.photoPreviewContainer?.classList.remove('hidden');
+        if (els.extractPhotoTextBtn) els.extractPhotoTextBtn.disabled = !pendingPhotoBase64;
+      };
+      reader.readAsDataURL(file);
+    });
+    els.extractPhotoTextBtn?.addEventListener('click', async () => {
+      if (!pendingPhotoBase64) return;
+      els.photoExtractSpinner?.classList.remove('hidden');
+      try {
+        const text = await extractTextFromBookPhoto(pendingPhotoBase64, pendingPhotoMime, els.photoLangSelect?.value || 'auto');
+        if (els.extractedTextArea) els.extractedTextArea.value = text;
+        els.extractedResultBox?.classList.remove('hidden');
+      } catch (err) {
+        if (els.photoStatusNote) els.photoStatusNote.textContent = `OCR error: ${err?.message || 'Failed'}`;
+      } finally {
+        els.photoExtractSpinner?.classList.add('hidden');
+      }
+    });
+    els.readExtractedNowBtn?.addEventListener('click', () => {
+      const txt = els.extractedTextArea?.value || '';
+      if (txt.trim()) speakTextImmediately(txt);
+    });
+    els.saveExtractedToBookBtn?.addEventListener('click', () => {
+      const txt = (els.extractedTextArea?.value || '').trim();
+      if (!txt) return;
+      const title = (els.photoTitleInput?.value || '').trim() || 'Scanned Page';
+      const targetLang = state.lang;
       const newBook = {
         id: `custom-${Date.now()}`,
         isCustom: true,
         lang: targetLang,
         dir: targetLang === 'ar' ? 'rtl' : 'ltr',
-        category: 'Uploaded Document',
-        title: rawTitle,
-        author: 'Personal Upload',
-        chapters: [
-          {
-            title: 'Section 1',
-            paragraphs: paragraphs.length ? paragraphs : [rawText]
-          }
-        ]
+        category: 'Scanned Page',
+        title,
+        author: 'Photo Scan',
+        chapters: [{ title: 'Page 1', paragraphs: txt.split(/\n+/).map(p => p.trim()).filter(Boolean) }]
       };
-
       customBooksByLang[targetLang] = [...(customBooksByLang[targetLang] || []), newBook];
       saveCustomBooksToStorage(customBooksByLang);
-
-      state.lang = targetLang;
       state.bookIndex = getBooksForLang(targetLang).length - 1;
       state.chapterIndex = 0;
-
-      if (titleInput) titleInput.value = '';
-      if (contentInput) contentInput.value = '';
-      els.customBookModal?.classList.add('hidden');
+      els.photoScanModal?.classList.add('hidden');
       renderApp();
-      showCommandToast(`Added "${rawTitle}" to your library.`);
+      startReadingFromSentence(0);
     });
 
-    document.getElementById('lockSetupForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const pass = document.getElementById('setupPasscodeInput').value;
-      const hint = document.getElementById('setupHintInput').value.trim();
-      if (pass.trim().length < 4) return;
-      localStorage.setItem(LOCK_STORAGE_KEY, hashPasscode(pass));
-      if (hint) localStorage.setItem(LOCK_HINT_KEY, hint);
-      document.getElementById('setupPasscodeInput').value = '';
-      document.getElementById('lockErrorMsg').classList.add('hidden');
-      document.getElementById('personalLockOverlay').classList.add('hidden');
-      showCommandToast('Personal lock enabled. BTN3 is now protected under your passcode.');
-    });
-
-    document.getElementById('lockUnlockForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const entered = document.getElementById('unlockPasscodeInput').value;
-      const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
-      const errEl = document.getElementById('lockErrorMsg');
-
-      if (!savedHash || hashPasscode(entered) === savedHash || hashPasscode(entered.trim()) === savedHash) {
-        errEl.classList.add('hidden');
-        document.getElementById('unlockPasscodeInput').value = '';
-        document.getElementById('guestRequestBanner').classList.add('hidden');
-        document.getElementById('personalLockOverlay').classList.add('hidden');
-        showCommandToast('Welcome back, Owner. Access granted.');
-      } else {
-        errEl.textContent = 'Access denied. Passcode did not match—or click "Reset Passcode" if you need to set a new one.';
-        errEl.classList.remove('hidden');
-      }
-    });
-
-    document.getElementById('lockAppNowBtn').addEventListener('click', () => {
-      stopSpeech(false);
-      initPersonalLock();
-    });
-
-    document.getElementById('requestPermissionBtn').addEventListener('click', () => {
-      document.getElementById('guestRequestBanner').classList.remove('hidden');
-    });
-
-    document.getElementById('resetOwnerPasscodeBtn').addEventListener('click', () => {
-      localStorage.removeItem(LOCK_STORAGE_KEY);
-      localStorage.removeItem(LOCK_HINT_KEY);
-      document.getElementById('lockErrorMsg').classList.add('hidden');
-      document.getElementById('guestRequestBanner').classList.add('hidden');
-      initPersonalLock();
-      showCommandToast('Owner passcode cleared. Create your new personal passcode.');
-    });
-
-    // Initialize Application & Personal Security Gate
-    (function setupDynamicManifest() {
-      const manifestLink = document.getElementById('pwaManifestLink');
-      if (!manifestLink) return;
-      const svgIcon = encodeURIComponent(
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="16" fill="#050b1a"/><path d="M16 24C21 22 27 23 32 26C37 23 43 22 48 24V44C43 42 37 43 32 46C27 43 21 42 16 44V24Z" stroke="#FFFFFF" stroke-width="2.4" fill="none"/><path d="M32 26V46" stroke="#38BDF8" stroke-width="2"/><path d="M23 17C26 14 38 14 41 17" stroke="#38BDF8" stroke-width="2.2" fill="none"/></svg>'
-      );
-      const manifest = {
-        name: 'BTN3 — Multilingual Voice Book Reader',
-        short_name: 'BTN3',
-        start_url: '.',
-        scope: '.',
-        display: 'standalone',
-        background_color: '#050b1a',
-        theme_color: '#050b1a',
-        description: 'Personal voice book & page photo reader for English, Turkish, and Arabic.',
-        icons: [
-          {
-            src: `data:image/svg+xml,${svgIcon}`,
-            sizes: 'any',
-            type: 'image/svg+xml',
-            purpose: 'any maskable'
-          }
-        ]
-      };
-      const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-      manifestLink.href = URL.createObjectURL(blob);
-
-      if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
-        const swCode = `
-          self.addEventListener('install', (event) => {
-            self.skipWaiting();
-          });
-          self.addEventListener('activate', (event) => {
-            event.waitUntil(self.clients.claim());
-          });
-          self.addEventListener('fetch', (event) => {
-            event.respondWith(fetch(event.request).catch(() => caches.match(event.request)));
-          });
-        `;
-        const swBlob = new Blob([swCode], { type: 'application/javascript' });
-        const swUrl = URL.createObjectURL(swBlob);
-        navigator.serviceWorker.register(swUrl).catch(() => {});
-      }
-    })();
-
-    let deferredMobileInstallPrompt = null;
-    const installHelpModal = document.getElementById('installHelpModal');
-    const triggerNativeInstallBtn = document.getElementById('triggerNativeInstallBtn');
-
-    window.addEventListener('beforeinstallprompt', (e) => {
-      e.preventDefault();
-      deferredMobileInstallPrompt = e;
-      triggerNativeInstallBtn?.classList.remove('hidden');
-    });
-
-    async function promptInstallOrOpenModal() {
-      if (deferredMobileInstallPrompt) {
-        deferredMobileInstallPrompt.prompt();
-        const choice = await deferredMobileInstallPrompt.userChoice;
-        deferredMobileInstallPrompt = null;
-        triggerNativeInstallBtn?.classList.add('hidden');
-        if (choice.outcome === 'accepted') {
-          showCommandToast('BTN3 is being installed to your device.');
-          return;
-        }
-      }
-      installHelpModal?.classList.remove('hidden');
-    }
-
-    document.getElementById('mobileInstallBtn')?.addEventListener('click', promptInstallOrOpenModal);
-    triggerNativeInstallBtn?.addEventListener('click', promptInstallOrOpenModal);
-    document.getElementById('closeInstallHelpBtn')?.addEventListener('click', () => installHelpModal?.classList.add('hidden'));
-    document.getElementById('doneInstallHelpBtn')?.addEventListener('click', () => installHelpModal?.classList.add('hidden'));
-
-    document.getElementById('downloadHtmlFileBtn')?.addEventListener('click', () => {
-      const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
-      const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'btn3-voice-reader.html';
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      showCommandToast('Downloaded btn3-voice-reader.html');
-    });
-
+    loadVoices();
     renderApp();
     initPersonalLock();
   </script>
