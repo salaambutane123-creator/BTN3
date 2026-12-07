@@ -448,7 +448,7 @@
     <!-- Collapsible Sidebar: Books & Table of Contents -->
     <aside id="sidebarDrawer" class="w-72 shrink-0 surface-panel border-e border-theme p-4 flex flex-col gap-5 transition-all duration-200 max-md:fixed max-md:inset-y-0 max-md:z-30 max-md:pt-20 max-md:shadow-2xl">
       
-      <!-- Book Library Selector -->
+      // Book Library Selector
       <div>
         <div class="flex items-center justify-between mb-2">
           <h2 class="text-xs font-bold uppercase tracking-wider text-muted" id="lblLibrary">Library</h2>
@@ -497,297 +497,6 @@
         <h2 id="chapterHeading" class="text-xl sm:text-2xl font-semibold reader-serif">Chapter 1</h2>
         <div class="flex flex-wrap items-center gap-2">
           <!-- Quick Smart Document Actions -->
-          <button id="quickVoiceSummaryBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition flex items-center gap-1.5" title="Generate & Read a Voice Summary of This Section">
-            <span>🎧 Voice Summary</span>
-          </button>
-          <button id="quickSimplifyBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition flex items-center gap-1.5" title="Simplify This Section in Plain Language & Read Aloud">
-            <span>✨ Simplify</span>
-          </button>
-          <!-- Arabic Grammatical Tashkeel Controls (Visible when Arabic is active) -->
-          <div id="arabicTashkeelToolbar" class="hidden flex items-center gap-1.5">
-            <button id="autoVocalizeChapterBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme text-xs font-semibold hover:opacity-85 transition flex items-center gap-1.5" title="Add full grammatical Tashkeel (الإعراب) to this chapter">
-              <span>تشكيل إعرابي</span>
-              <span id="vocalizeSpinner" class="hidden w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-            </button>
-            <button id="toggleTashkeelVisualBtn" class="px-2.5 py-1.5 rounded-xl card-panel border border-theme text-xs font-medium hover:opacity-85 transition" title="Show or hide diacritics visually while keeping grammatical pronunciation">
-              إظهار الحركات
-            </button>
-          </div>
-          <button id="readChapterBtn" class="px-3.5 py-1.5 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-85 transition flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-            </svg>
-            <span id="lblReadThisChapter">Read Chapter</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Interactive Reader Content Container -->
-      <article id="readerContent" class="reader-serif space-y-5 text-[19px] leading-relaxed select-text">
-        <!-- Sentences & paragraphs rendered dynamically -->
-      </article>
-
-      <!-- Bottom Chapter Navigation -->
-      <div class="mt-12 pt-6 border-t border-theme flex items-center justify-between gap-4">
-        <button id="prevChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs sm:text-sm font-medium hover:opacity-80 disabled:opacity-40 transition">
-          &larr; Previous
-        </button>
-        <span id="chapterProgressText" class="text-xs text-muted font-medium">Chapter 1 of 3</span>
-        <button id="nextChapterBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs sm:text-sm font-medium hover:opacity-80 disabled:opacity-40 transition">
-          Next &rarr;
-        </button>
-      </div>
-    </main>
-  </div>
-
-  <!-- Floating Selection Action Pill ("Read Selection") -->
-  <div id="selectionPopover" class="hidden fixed z-50 transform -translate-x-1/2 -translate-y-full pb-2 pointer-events-auto">
-    <button id="readSelectionBtn" class="px-3.5 py-2 rounded-full accent-bg shadow-lg text-xs font-semibold flex items-center gap-1.5 hover:scale-105 transition">
-      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-        <path d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 13H2a1 1 0 01-1-1V8a1 1 0 011-1h2.586l3.707-3.707a1 1 0 011.09-.217zM14.657 2.929a1 1 0 011.414 0A9.972 9.972 0 0119 10a9.972 9.972 0 01-2.929 7.071 1 1 0 01-1.414-1.414A7.971 7.971 0 0017 10c0-2.21-.894-4.208-2.343-5.657a1 1 0 010-1.414z" />
-      </svg>
-      <span id="lblReadSelection">Read Selection</span>
-    </button>
-  </div>
-
-  <!-- Sticky Bottom Audio Player Dock -->
-  <footer class="fixed bottom-0 inset-x-0 z-30 surface-panel border-t border-theme backdrop-blur-md bg-opacity-95 px-3 sm:px-6 py-2.5 shadow-lg">
-    <div class="max-w-7xl mx-auto flex flex-col gap-2">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        
-        <!-- Left: Visualizer + Current Reading Status -->
-        <div class="flex items-center gap-3 min-w-[170px] flex-1">
-          <div id="waveformBox" class="eq-paused flex items-end gap-0.5 h-6 w-7 p-1 rounded-lg accent-soft-bg shrink-0">
-            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.0s"></span>
-            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.2s"></span>
-            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.4s"></span>
-            <span class="eq-bar w-1 h-full bg-current rounded-full" style="animation-delay: 0.15s"></span>
-          </div>
-          <div class="truncate">
-            <div id="playerStatusTitle" class="text-xs sm:text-sm font-semibold truncate">Ready to read</div>
-            <div id="playerStatusSub" class="text-[11px] text-muted truncate">Click Play, highlight text, or issue a command</div>
-          </div>
-        </div>
-
-        <!-- Center: Transport Controls -->
-        <div class="flex items-center gap-2">
-          <button id="prevSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Previous Sentence">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          <button id="playPauseBtn" class="px-4 py-2 rounded-xl accent-bg font-semibold text-xs sm:text-sm flex items-center gap-1.5 shadow-sm hover:opacity-90 transition">
-            <svg id="playIcon" class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z" />
-            </svg>
-            <svg id="pauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 20 20">
-              <path d="M5.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75A.75.75 0 007.25 3h-1.5zM12.75 3a.75.75 0 00-.75.75v12.5c0 .414.336.75.75.75h1.5a.75.75 0 00.75-.75V3.75a.75.75 0 00-.75-.75h-1.5z" />
-            </svg>
-            <span id="playPauseLabel">Play</span>
-          </button>
-
-          <button id="stopBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Stop">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-              <rect x="5" y="5" width="10" height="10" rx="1.5" />
-            </svg>
-          </button>
-
-          <button id="nextSentenceBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition" title="Next Sentence">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <!-- Voice Studio Drawer Toggle (Mobile & Desktop) -->
-          <button id="toggleVoiceStudioBtn" class="px-3 py-2 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold flex items-center gap-1.5 transition" title="Voice Options, Bass Tone & Extreme Speed">
-            <svg class="w-4 h-4 accent-text" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
-            </svg>
-            <span>Voice & Bass</span>
-          </button>
-        </div>
-
-        <!-- Right: Quick Voice Selector & Speed Readout -->
-        <div class="hidden md:flex items-center gap-2.5 flex-1 justify-end">
-          <select id="voiceSelect" class="max-w-[230px] text-xs px-2.5 py-1.5 rounded-xl card-panel border border-theme focus:outline-none truncate" title="Choose AI Studio or System Voice">
-            <option value="ai:Orus">Studio AI • Orus (Deep Bass)</option>
-          </select>
-
-          <div class="flex items-center gap-1.5 text-xs">
-            <span class="text-muted">Speed</span>
-            <input id="rateSlider" type="range" min="0.25" max="3.50" step="0.05" value="0.90" class="w-24 cursor-pointer" />
-            <span id="rateValue" class="font-bold accent-text w-11 text-right">0.90x</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Expandable Voice Studio Bar: AI Neural Voices + System Voices, Bass Presets, Pitch Depth & Extreme Speed -->
-      <div id="voiceStudioPanel" class="hidden pt-2.5 border-t border-theme grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-        
-        <!-- Column 1: AI Studio Neural Voices & System Voices -->
-        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold accent-text">Voice Engine (AI Neural + OS)</span>
-            <label class="flex items-center gap-1.5 text-[11px] text-muted cursor-pointer">
-              <input id="showAllVoicesCheckbox" type="checkbox" class="rounded accent-sky-500" />
-              <span>Include all OS voices</span>
-            </label>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <select id="voiceSelectStudio" class="flex-1 text-xs px-2.5 py-1.5 rounded-lg surface-panel border border-theme truncate"></select>
-            <button id="testVoiceBtn" type="button" class="px-2.5 py-1.5 rounded-lg accent-soft-bg font-semibold hover:opacity-85 transition shrink-0">
-              Test
-            </button>
-          </div>
-        </div>
-
-        <!-- Column 2: Bass & Vocal Depth Presets + Pitch & Volume Sliders -->
-        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold accent-text">Bass & Vocal Depth</span>
-            <div class="flex items-center gap-1">
-              <button type="button" data-tone-preset="deep-bass" class="tone-preset-btn px-2 py-0.5 rounded-md accent-bg font-semibold text-[11px]">Deep Bass</button>
-              <button type="button" data-tone-preset="baritone" class="tone-preset-btn px-2 py-0.5 rounded-md surface-panel border border-theme text-[11px]">Baritone</button>
-              <button type="button" data-tone-preset="natural" class="tone-preset-btn px-2 py-0.5 rounded-md surface-panel border border-theme text-[11px]">Natural</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
-            <div class="flex items-center gap-1.5">
-              <span class="text-muted text-[11px] shrink-0">Bass/Pitch</span>
-              <input id="pitchSlider" type="range" min="0.40" max="1.40" step="0.02" value="0.72" class="w-full cursor-pointer" />
-              <span id="pitchValue" class="font-semibold w-8 text-right">0.72</span>
-            </div>
-            <div class="flex items-center gap-1.5">
-              <span class="text-muted text-[11px] shrink-0">Gain</span>
-              <input id="volumeSlider" type="range" min="0.5" max="1.0" step="0.05" value="1.0" class="w-full cursor-pointer" />
-              <span id="volumeValue" class="font-semibold w-9 text-right">100%</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Column 3: Extreme Speed Control (0.25x - 3.50x) -->
-        <div class="p-2.5 rounded-xl card-panel border border-theme space-y-2">
-          <div class="flex items-center justify-between">
-            <span class="font-semibold accent-text">Extreme Speed (0.25x – 3.50x)</span>
-            <span id="rateValueStudio" class="font-bold">0.90x</span>
-          </div>
-          <input id="rateSliderStudio" type="range" min="0.25" max="3.50" step="0.05" value="0.90" class="w-full cursor-pointer" />
-          <div class="flex items-center justify-between gap-1 text-[10px]">
-            <button type="button" data-speed-jump="0.30" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.3x</button>
-            <button type="button" data-speed-jump="0.60" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.6x</button>
-            <button type="button" data-speed-jump="0.90" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">0.9x</button>
-            <button type="button" data-speed-jump="1.25" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">1.25x</button>
-            <button type="button" data-speed-jump="2.00" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">2.0x</button>
-            <button type="button" data-speed-jump="3.50" class="speed-pill px-1.5 py-0.5 rounded surface-panel border border-theme hover:border-sky-400">3.5x</button>
-          </div>
-        </div>
-
-      </div>
-    </div>
-  </footer>
-
-  <!-- Modal: Voice & Text Command Guide -->
-  <div id="guideModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-6 shadow-2xl max-h-[85vh] overflow-y-auto space-y-5">
-      <div class="flex items-center justify-between border-b border-theme pb-3">
-        <div>
-          <h3 class="text-lg font-bold">Multilingual Command Guide</h3>
-          <p class="text-xs text-muted">Type or speak commands in English, Turkish, or Arabic</p>
-        </div>
-        <button id="closeGuideBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-        <!-- English -->
-        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-2">
-          <div class="font-bold accent-text uppercase tracking-wider">English</div>
-          <ul class="space-y-1.5 text-muted">
-            <li><strong class="text-[var(--text-primary)]">"Read chapter 2"</strong> — Jump & read</li>
-            <li><strong class="text-[var(--text-primary)]">"Read selection"</strong> — Read highlighted text</li>
-            <li><strong class="text-[var(--text-primary)]">"Pause" / "Resume"</strong> — Playback control</li>
-            <li><strong class="text-[var(--text-primary)]">"Speed up" / "Slow down"</strong> — Adjust rate</li>
-            <li><strong class="text-[var(--text-primary)]">"Switch to Turkish"</strong> — Change language</li>
-          </ul>
-        </div>
-
-        <!-- Turkish -->
-        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-2">
-          <div class="font-bold accent-text uppercase tracking-wider">Türkçe</div>
-          <ul class="space-y-1.5 text-muted">
-            <li><strong class="text-[var(--text-primary)]">"Bölüm 2'yi oku"</strong> — Bölüme geç ve oku</li>
-            <li><strong class="text-[var(--text-primary)]">"Seçili yeri oku"</strong> — Seçilen metni oku</li>
-            <li><strong class="text-[var(--text-primary)]">"Duraklat" / "Devam et"</strong> — Oynatma</li>
-            <li><strong class="text-[var(--text-primary)]">"Hızlandır" / "Yavaşlat"</strong> — Okuma hızı</li>
-            <li><strong class="text-[var(--text-primary)]">"Arapça'ya geç"</strong> — Dil değiştir</li>
-          </ul>
-  <!-- Modal: Import / Upload PDF, Word (.docx) or PowerPoint (.pptx) -->
-  <div id="customBookModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
-      <div class="flex items-center justify-between border-b border-theme pb-3">
-        <h3 class="text-lg font-bold">Add Document (PDF, Word .docx, PowerPoint .pptx)</h3>
-        <button id="closeCustomBookBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
-      </div>
-
-      <form id="customBookForm" class="space-y-3 text-xs sm:text-sm">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block text-xs text-muted mb-1">Document Title</label>
-            <input id="customTitleInput" type="text" required placeholder="e.g., Report.pdf, Notes.docx, Slides.pptx" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
-          </div>
-          <div>
-            <label class="block text-xs text-muted mb-1">Language & Direction</label>
-            <select id="customLangSelect" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme">
-              <option value="en">English (LTR)</option>
-              <option value="tr">Türkçe (LTR)</option>
-              <option value="ar">العربية (RTL)</option>
-            </select>
-          </div>
-        </div>
-
-        <div>
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <label class="text-xs text-muted">Document Sections (Auto-split from PDF pages, Word headings, or PowerPoint slides)</label>
-            <div class="flex items-center gap-3">
-              <button type="button" id="modalVocalizeBtn" class="hidden accent-text text-xs font-semibold hover:underline flex items-center gap-1">
-                <span>✨ تشكيل إعرابي تلقائي (Auto-Tashkeel)</span>
-              </button>
-              <label class="cursor-pointer px-2.5 py-1 rounded-lg accent-soft-bg text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
-                <span>📎 Upload PDF / Word / PPTX</span>
-                <input id="bookFileInput" type="file" accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden" />
-              </label>
-            </div>
-          </div>
-          <div id="pdfImportStatus" class="hidden mb-2 px-3 py-2 rounded-xl accent-soft-bg text-xs font-medium flex items-center gap-2">
-            <span id="pdfImportSpinner" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-            <span id="pdfImportStatusText">Reading document...</span>
-          </div>
-          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="Upload a .pdf, .docx (Word), or .pptx (PowerPoint) file above, or paste everyday document text here..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
-        </div>
-
-        <div class="flex justify-end gap-2 pt-2">
-          <button type="button" id="cancelCustomBookBtn" class="px-4 py-2 rounded-xl border border-theme text-xs font-medium">Cancel</button>
-          <button type="submit" id="saveCustomBookBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Save to Library</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- Modal: Smart Personal Assistant (Talk, Summarize, Simplify, Extract Key Info) -->
-  <div id="assistantModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
-      <div class="flex items-center justify-between border-b border-theme pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
-            <span class="accent-text">🧠</span>
-            <span>BTN3 Smart Document & Voice Assistant</span>
-          </h3>
-          <p class="text-xs text-muted">Talk to your documents: summarize presentations/PDFs, simplify complex text, extract key points, or ask questions.</p>
-        </div>
-        <button id="closeAssistantBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
-      </div>
-
-      <!-- One-Click Smart Actions on Current Document -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
         <button type="button" id="assistantSummarizeBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-sky-400 font-semibold text-start transition">
           📌 Summarize Document
@@ -917,7 +626,7 @@
     // ==========================================
     // 1. SAMPLE LIBRARY DATA (EN, TR, AR)
     // ==========================================
-    const LIBRARY_DATA = {
+    const DEFAULT_LIBRARY_DATA = {
       en: [
         {
           id: 'en-clockmaker',
@@ -1024,6 +733,66 @@
         }
       ]
     };
+
+    const CUSTOM_BOOKS_STORAGE_KEY = 'btn3_custom_uploaded_books_v1';
+
+    function loadCustomBooksFromStorage() {
+      try {
+        const raw = localStorage.getItem(CUSTOM_BOOKS_STORAGE_KEY);
+        if (!raw) return { en: [], tr: [], ar: [] };
+        const parsed = JSON.parse(raw);
+        return {
+          en: Array.isArray(parsed.en) ? parsed.en : [],
+          tr: Array.isArray(parsed.tr) ? parsed.tr : [],
+          ar: Array.isArray(parsed.ar) ? parsed.ar : []
+        };
+      } catch (_) {
+        return { en: [], tr: [], ar: [] };
+      }
+    }
+
+    function saveCustomBooksToStorage(customByLang) {
+      try {
+        localStorage.setItem(CUSTOM_BOOKS_STORAGE_KEY, JSON.stringify(customByLang));
+      } catch (_) {}
+    }
+
+    const customBooksByLang = loadCustomBooksFromStorage();
+
+    function getBooksForLang(lang = state.lang) {
+      const defaults = DEFAULT_LIBRARY_DATA[lang] || DEFAULT_LIBRARY_DATA.en;
+      const customs = customBooksByLang[lang] || [];
+      return [...defaults, ...customs];
+    }
+
+    function deleteUploadedBook(lang, bookId) {
+      const list = customBooksByLang[lang] || [];
+      const idx = list.findIndex(b => b.id === bookId);
+      if (idx === -1) return;
+
+      const removedTitle = list[idx].title;
+      stopSpeech(true);
+      list.splice(idx, 1);
+      customBooksByLang[lang] = list;
+      saveCustomBooksToStorage(customBooksByLang);
+
+      const allBooks = getBooksForLang(lang);
+      if (state.bookIndex >= allBooks.length) {
+        state.bookIndex = Math.max(0, allBooks.length - 1);
+      }
+      state.chapterIndex = 0;
+      renderApp();
+      showCommandToast(`Deleted "${removedTitle}" from your library.`);
+    }
+
+    const LIBRARY_DATA = new Proxy({}, {
+      get(_, prop) {
+        if (prop === 'en' || prop === 'tr' || prop === 'ar') {
+          return getBooksForLang(prop);
+        }
+        return undefined;
+      }
+    });
 
     // ==========================================
     // 2. UI LOCALIZATION LABELS
@@ -1519,7 +1288,7 @@
       ` : '';
 
       const combinedHTML = studioGroupHTML + systemGroupHTML;
-      els.voiceSelect.innerHTML = combinedHTML;
+      if (els.voiceSelect) els.voiceSelect.innerHTML = combinedHTML;
       if (els.voiceSelectStudio) els.voiceSelectStudio.innerHTML = combinedHTML;
 
       const isStudioSelected = state.selectedVoiceURI.startsWith('ai:');
@@ -1528,7 +1297,7 @@
         state.selectedVoiceURI = sortedStudioVoices[0].id;
       }
 
-      els.voiceSelect.value = state.selectedVoiceURI;
+      if (els.voiceSelect) els.voiceSelect.value = state.selectedVoiceURI;
       if (els.voiceSelectStudio) els.voiceSelectStudio.value = state.selectedVoiceURI;
 
       if (state.selectedVoiceURI.startsWith('ai:')) {
@@ -1722,23 +1491,48 @@
       if (els.bookList) {
         els.bookList.innerHTML = '';
         books.forEach((b, idx) => {
-          const btn = document.createElement('button');
+          const row = document.createElement('div');
           const active = idx === state.bookIndex;
-          btn.type = 'button';
-          btn.className = active
-            ? 'w-full text-start p-2.5 rounded-xl accent-soft-bg border border-current/20 transition'
-            : 'w-full text-start p-2.5 rounded-xl card-panel border border-theme hover:opacity-85 transition';
-          btn.innerHTML = `
+          row.className = active
+            ? 'w-full flex items-center justify-between gap-1.5 p-2 rounded-xl accent-soft-bg border border-current/20 transition'
+            : 'w-full flex items-center justify-between gap-1.5 p-2 rounded-xl card-panel border border-theme hover:opacity-85 transition';
+
+          const selectBtn = document.createElement('button');
+          selectBtn.type = 'button';
+          selectBtn.className = 'flex-1 min-w-0 text-start';
+          selectBtn.innerHTML = `
             <div class="text-xs font-bold truncate">${b.title}</div>
             <div class="text-[11px] text-muted truncate">${b.author}</div>
           `;
-          btn.addEventListener('click', () => {
+          selectBtn.addEventListener('click', () => {
             stopSpeech(true);
             state.bookIndex = idx;
             state.chapterIndex = 0;
             renderApp();
           });
-          els.bookList.appendChild(btn);
+
+          row.appendChild(selectBtn);
+
+          // Allow deleting user-uploaded/custom books (never deletes built-in starter books)
+          if (b.isCustom || String(b.id || '').startsWith('custom-')) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.title = `Delete "${b.title}"`;
+            delBtn.setAttribute('aria-label', `Delete ${b.title}`);
+            delBtn.className = 'p-1.5 rounded-lg text-rose-400 hover:bg-rose-500/15 hover:text-rose-300 transition shrink-0';
+            delBtn.innerHTML = `
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              </svg>
+            `;
+            delBtn.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              deleteUploadedBook(state.lang, b.id);
+            });
+            row.appendChild(delBtn);
+          }
+
+          els.bookList.appendChild(row);
         });
       }
 
@@ -1932,6 +1726,187 @@
 
     els.closeAssistantBtn?.addEventListener('click', () => {
       els.assistantModal?.classList.add('hidden');
+    });
+
+    let lastAssistantReplyText = '';
+
+    async function runAssistantMode(mode, question = '') {
+      if (!els.assistantResponseText || !els.assistantResponseLabel) return;
+      els.assistantSpinner?.classList.remove('hidden');
+      const labels = {
+        summarize: 'Summarizing document...',
+        simplify: 'Simplifying current section...',
+        extract: 'Extracting key information...',
+        chat: 'Answering your question...'
+      };
+      const doneLabels = {
+        summarize: '📌 Document Summary',
+        simplify: '💡 Simplified Section',
+        extract: '🔍 Extracted Key Information',
+        chat: '💬 Assistant Answer'
+      };
+      els.assistantResponseLabel.textContent = labels[mode] || 'Working...';
+      els.assistantResponseText.textContent = 'Thinking through your document...';
+
+      try {
+        const reply = await askDocumentAssistant(mode, question);
+        lastAssistantReplyText = reply;
+        els.assistantResponseLabel.textContent = doneLabels[mode] || 'Assistant Response';
+        els.assistantResponseText.textContent = reply;
+      } catch (err) {
+        els.assistantResponseLabel.textContent = 'Assistant Notice';
+        els.assistantResponseText.textContent = `Could not reach the assistant right now (${err?.message || 'network or key issue'}). You can still read or edit any text directly in the reader.`;
+      } finally {
+        els.assistantSpinner?.classList.add('hidden');
+      }
+    }
+
+    function speakTextImmediately(text) {
+      const clean = (text || '').trim();
+      if (!clean) return;
+      stopSpeech(true);
+      const genId = ++state.speechGenerationId;
+      state.isPlaying = true;
+      state.isPaused = false;
+      updatePlayerUI();
+      if (els.playerStatusTitle) els.playerStatusTitle.textContent = 'AI Assistant Voice';
+      if (els.playerStatusSub) els.playerStatusSub.textContent = clean.slice(0, 75) + (clean.length > 75 ? '…' : '');
+
+      const finishPlayback = () => {
+        if (genId !== state.speechGenerationId) return;
+        state.isPlaying = false;
+        state.isPaused = false;
+        updatePlayerUI();
+      };
+
+      if (state.selectedVoiceURI.startsWith('ai:')) {
+        const voiceName = state.selectedVoiceURI.replace(/^ai:/, '') || 'Orus';
+        synthesizeStudioAIVoice(clean, state.lang, voiceName, state.tonePreset)
+          .then((url) => {
+            if (genId !== state.speechGenerationId) return;
+            const audio = new Audio(url);
+            audio.playbackRate = Math.min(3.5, Math.max(0.25, state.rate));
+            audio.volume = Math.min(1.0, Math.max(0.1, state.volume));
+            state.activeAudioEl = audio;
+            audio.onended = finishPlayback;
+            audio.onerror = finishPlayback;
+            audio.play().catch(finishPlayback);
+          })
+          .catch(() => {
+            if (genId !== state.speechGenerationId || !('speechSynthesis' in window)) {
+              finishPlayback();
+              return;
+            }
+            const utter = new SpeechSynthesisUtterance(clean);
+            utter.lang = state.lang === 'tr' ? 'tr-TR' : state.lang === 'ar' ? 'ar-SA' : 'en-US';
+            utter.rate = Math.min(2.5, Math.max(0.25, state.rate));
+            utter.pitch = state.pitch;
+            utter.volume = state.volume;
+            utter.onend = finishPlayback;
+            utter.onerror = finishPlayback;
+            window.speechSynthesis.speak(utter);
+          });
+      } else if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance(clean);
+        const sysVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
+        if (sysVoice) utter.voice = sysVoice;
+        utter.lang = state.lang === 'tr' ? 'tr-TR' : state.lang === 'ar' ? 'ar-SA' : 'en-US';
+        utter.rate = Math.min(2.5, Math.max(0.25, state.rate));
+        utter.pitch = state.pitch;
+        utter.volume = state.volume;
+        utter.onend = finishPlayback;
+        utter.onerror = finishPlayback;
+        window.speechSynthesis.speak(utter);
+      } else {
+        finishPlayback();
+      }
+    }
+
+    els.assistantSummarizeBtn?.addEventListener('click', () => runAssistantMode('summarize'));
+    els.assistantSimplifyBtn?.addEventListener('click', () => runAssistantMode('simplify'));
+    els.assistantExtractBtn?.addEventListener('click', () => runAssistantMode('extract'));
+
+    els.quickVoiceSummaryBtn?.addEventListener('click', async () => {
+      els.assistantModal?.classList.remove('hidden');
+      await runAssistantMode('summarize');
+      if (lastAssistantReplyText) speakTextImmediately(lastAssistantReplyText);
+    });
+
+    els.quickSimplifyBtn?.addEventListener('click', async () => {
+      els.assistantModal?.classList.remove('hidden');
+      await runAssistantMode('simplify');
+      if (lastAssistantReplyText) speakTextImmediately(lastAssistantReplyText);
+    });
+
+    els.assistantChatForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = els.assistantPromptInput?.value?.trim();
+      if (!q) return;
+      runAssistantMode('chat', q);
+    });
+
+    els.speakAssistantReplyBtn?.addEventListener('click', () => {
+      const textToSpeak = lastAssistantReplyText || els.assistantResponseText?.textContent || '';
+      speakTextImmediately(textToSpeak);
+    });
+
+    els.saveAssistantAsChapterBtn?.addEventListener('click', () => {
+      const textToSave = (lastAssistantReplyText || els.assistantResponseText?.textContent || '').trim();
+      if (!textToSave) return;
+      const book = getCurrentBook();
+      const paras = textToSave.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      book.chapters.push({
+        title: `Assistant Note — ${getCurrentChapter().title}`,
+        paragraphs: paras.length ? paras : [textToSave]
+      });
+      if (book.isCustom || String(book.id || '').startsWith('custom-')) {
+        saveCustomBooksToStorage(customBooksByLang);
+      }
+      state.chapterIndex = book.chapters.length - 1;
+      els.assistantModal?.classList.add('hidden');
+      renderApp();
+      showCommandToast('Saved assistant output as a new section in this document.');
+    });
+
+    // Save custom/uploaded document from modal form
+    els.customBookForm?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const titleInput = document.getElementById('customTitleInput');
+      const contentInput = document.getElementById('customContentInput');
+      const targetLang = els.customLangSelect?.value || state.lang || 'en';
+      const rawTitle = (titleInput?.value || '').trim() || 'Uploaded Document';
+      const rawText = (contentInput?.value || '').trim();
+      if (!rawText) return;
+
+      const paragraphs = rawText.split(/\n+/).map(p => p.trim()).filter(Boolean);
+      const newBook = {
+        id: `custom-${Date.now()}`,
+        isCustom: true,
+        lang: targetLang,
+        dir: targetLang === 'ar' ? 'rtl' : 'ltr',
+        category: 'Uploaded Document',
+        title: rawTitle,
+        author: 'Personal Upload',
+        chapters: [
+          {
+            title: 'Section 1',
+            paragraphs: paragraphs.length ? paragraphs : [rawText]
+          }
+        ]
+      };
+
+      customBooksByLang[targetLang] = [...(customBooksByLang[targetLang] || []), newBook];
+      saveCustomBooksToStorage(customBooksByLang);
+
+      state.lang = targetLang;
+      state.bookIndex = getBooksForLang(targetLang).length - 1;
+      state.chapterIndex = 0;
+
+      if (titleInput) titleInput.value = '';
+      if (contentInput) contentInput.value = '';
+      els.customBookModal?.classList.add('hidden');
+      renderApp();
+      showCommandToast(`Added "${rawTitle}" to your library.`);
     });
 
     document.getElementById('lockSetupForm').addEventListener('submit', (e) => {
