@@ -11,6 +11,8 @@
   <title>BTN3 — Multilingual Voice Book Reader</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;500;600;700&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Noto+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -357,20 +359,20 @@
         </div>
 
         <!-- Scan Book Page / Photo OCR Button -->
-        <button id="openPhotoScanBtn" class="p-2 rounded-xl card-panel border border-theme hover:border-sky-400 transition text-xs font-medium flex items-center gap-1.5 text-sky-300" title="Read from Book Photo or Page Image">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-            <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
-          </svg>
-          <span class="hidden lg:inline" id="lblScanPhoto">Scan Page</span>
-        </button>
-
-        <!-- Custom Book / Import PDF or TXT Button -->
-        <button id="openCustomBookBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-medium flex items-center gap-1" title="Upload PDF / TXT or Paste Book">
+        <!-- Custom Book / Import PDF, Word or PPTX Button -->
+        <button id="openCustomBookBtn" class="p-2 rounded-xl card-panel border border-theme hover:opacity-80 transition text-xs font-medium flex items-center gap-1" title="Upload PDF, Word (.docx), PowerPoint (.pptx) or Paste Text">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
-          <span class="hidden lg:inline" id="lblAddBook">Add Book</span>
+          <span class="hidden lg:inline" id="lblAddBook">Add Doc</span>
+        </button>
+
+        <!-- Smart AI Assistant (Talk, Summarize, Simplify, Extract) -->
+        <button id="openAssistantBtn" class="p-2 rounded-xl card-panel border border-theme hover:border-sky-400 transition text-xs font-medium flex items-center gap-1.5 text-sky-300" title="Talk, Summarize, Simplify or Extract Key Info">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" />
+          </svg>
+          <span class="hidden lg:inline" id="lblAiAssistant">AI Assistant</span>
         </button>
 
         <!-- Reader Settings Toggle -->
@@ -494,6 +496,13 @@
       <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
         <h2 id="chapterHeading" class="text-xl sm:text-2xl font-semibold reader-serif">Chapter 1</h2>
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Quick Smart Document Actions -->
+          <button id="quickVoiceSummaryBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition flex items-center gap-1.5" title="Generate & Read a Voice Summary of This Section">
+            <span>🎧 Voice Summary</span>
+          </button>
+          <button id="quickSimplifyBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme hover:border-sky-400 text-xs font-semibold transition flex items-center gap-1.5" title="Simplify This Section in Plain Language & Read Aloud">
+            <span>✨ Simplify</span>
+          </button>
           <!-- Arabic Grammatical Tashkeel Controls (Visible when Arabic is active) -->
           <div id="arabicTashkeelToolbar" class="hidden flex items-center gap-1.5">
             <button id="autoVocalizeChapterBtn" class="px-3 py-1.5 rounded-xl card-panel border border-theme text-xs font-semibold hover:opacity-85 transition flex items-center gap-1.5" title="Add full grammatical Tashkeel (الإعراب) to this chapter">
@@ -712,84 +721,19 @@
             <li><strong class="text-[var(--text-primary)]">"Hızlandır" / "Yavaşlat"</strong> — Okuma hızı</li>
             <li><strong class="text-[var(--text-primary)]">"Arapça'ya geç"</strong> — Dil değiştir</li>
           </ul>
-        </div>
-
-        <!-- Arabic -->
-        <div dir="rtl" class="p-3.5 rounded-xl surface-panel border border-theme space-y-2 text-right">
-          <div class="font-bold accent-text">العربية</div>
-          <ul class="space-y-1.5 text-muted">
-            <li><strong class="text-[var(--text-primary)]">"اقرأ الفصل الثاني"</strong> — قراءة الفصل</li>
-            <li><strong class="text-[var(--text-primary)]">"اقرأ المحدد"</strong> — قراءة النص المظلل</li>
-            <li><strong class="text-[var(--text-primary)]">"توقف" / "استمر"</strong> — التحكم بالصوت</li>
-            <li><strong class="text-[var(--text-primary)]">"أسرع" / "أبطأ"</strong> — سرعة القراءة</li>
-            <li><strong class="text-[var(--text-primary)]">"انتقل إلى الإنجليزية"</strong> — تغيير اللغة</li>
-          </ul>
-        </div>
-      </div>
-
-      <div class="p-3 rounded-xl accent-soft-bg text-xs flex items-center justify-between">
-        <span>Tip: You can also click any sentence directly in the book to start reading from that exact point, or highlight any phrase with your cursor.</span>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: How to Install BTN3 on Phone & Computer -->
-  <div id="installHelpModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl space-y-4 text-xs sm:text-sm">
-      <div class="flex items-center justify-between border-b border-theme pb-3">
-        <div>
-          <h3 class="text-base sm:text-lg font-bold">How to Install BTN3</h3>
-          <p class="text-xs text-muted">Put BTN3 on your phone home screen or save it as a standalone app</p>
-        </div>
-        <button id="closeInstallHelpBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
-      </div>
-
-      <div class="space-y-3 text-xs">
-        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
-          <div class="font-bold accent-text">1. iPhone / iPad (Safari)</div>
-          <p class="text-muted leading-relaxed">Open BTN3 in <strong class="text-[var(--text-primary)]">Safari</strong>, tap the <strong class="text-[var(--text-primary)]">Share</strong> icon (square with arrow up), scroll down, and tap <strong class="text-[var(--text-primary)]">Add to Home Screen</strong>.</p>
-        </div>
-
-        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
-          <div class="font-bold accent-text">2. Android (Chrome / Edge / Samsung Internet)</div>
-          <p class="text-muted leading-relaxed">Tap the <strong class="text-[var(--text-primary)]">⋮ menu</strong> in the top-right corner and select <strong class="text-[var(--text-primary)]">Install app</strong> or <strong class="text-[var(--text-primary)]">Add to Home screen</strong> (or tap the button below if shown).</p>
-        </div>
-
-        <div class="p-3.5 rounded-xl surface-panel border border-theme space-y-1">
-          <div class="font-bold accent-text">3. Keep Your Own Copy (Export HTML File)</div>
-          <p class="text-muted leading-relaxed">In the code editor on the right, you can copy or download <strong class="text-[var(--text-primary)]">index.html</strong> and host it on GitHub Pages, Netlify, or your local server so it stays available anytime.</p>
-        </div>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
-        <button type="button" id="downloadHtmlFileBtn" class="px-4 py-2 rounded-xl card-panel border border-theme text-xs font-semibold hover:border-sky-400 transition">
-          Download index.html
-        </button>
-        <div class="flex items-center gap-2">
-          <button type="button" id="triggerNativeInstallBtn" class="hidden px-4 py-2 rounded-xl accent-bg text-xs font-semibold hover:opacity-90 transition">
-            Install App Now
-          </button>
-          <button type="button" id="doneInstallHelpBtn" class="px-4 py-2 rounded-xl accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
-            Got It
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Import / Upload PDF or TXT Custom Book -->
+  <!-- Modal: Import / Upload PDF, Word (.docx) or PowerPoint (.pptx) -->
   <div id="customBookModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="card-panel border border-theme rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between border-b border-theme pb-3">
-        <h3 class="text-lg font-bold">Add Custom Book (PDF, TXT, or Paste)</h3>
+        <h3 class="text-lg font-bold">Add Document (PDF, Word .docx, PowerPoint .pptx)</h3>
         <button id="closeCustomBookBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
       </div>
 
       <form id="customBookForm" class="space-y-3 text-xs sm:text-sm">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs text-muted mb-1">Book Title</label>
-            <input id="customTitleInput" type="text" required placeholder="e.g., My PDF Book or Notes" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
+            <label class="block text-xs text-muted mb-1">Document Title</label>
+            <input id="customTitleInput" type="text" required placeholder="e.g., Report.pdf, Notes.docx, Slides.pptx" class="w-full px-3 py-2 rounded-xl surface-panel border border-theme" />
           </div>
           <div>
             <label class="block text-xs text-muted mb-1">Language & Direction</label>
@@ -803,22 +747,22 @@
 
         <div>
           <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
-            <label class="text-xs text-muted">Content (Chapters split automatically from PDF or <code>### Title</code>)</label>
+            <label class="text-xs text-muted">Document Sections (Auto-split from PDF pages, Word headings, or PowerPoint slides)</label>
             <div class="flex items-center gap-3">
               <button type="button" id="modalVocalizeBtn" class="hidden accent-text text-xs font-semibold hover:underline flex items-center gap-1">
                 <span>✨ تشكيل إعرابي تلقائي (Auto-Tashkeel)</span>
               </button>
               <label class="cursor-pointer px-2.5 py-1 rounded-lg accent-soft-bg text-xs font-semibold hover:opacity-90 transition flex items-center gap-1.5">
-                <span>📄 Upload PDF / TXT</span>
-                <input id="bookFileInput" type="file" accept=".pdf,.txt,application/pdf,text/plain" class="hidden" />
+                <span>📎 Upload PDF / Word / PPTX</span>
+                <input id="bookFileInput" type="file" accept=".pdf,.docx,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.presentationml.presentation" class="hidden" />
               </label>
             </div>
           </div>
           <div id="pdfImportStatus" class="hidden mb-2 px-3 py-2 rounded-xl accent-soft-bg text-xs font-medium flex items-center gap-2">
             <span id="pdfImportSpinner" class="w-3.5 h-3.5 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-            <span id="pdfImportStatusText">Reading PDF pages...</span>
+            <span id="pdfImportStatusText">Reading document...</span>
           </div>
-          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="Upload a .pdf or .txt file above, or paste your text here..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
+          <textarea id="customContentInput" rows="7" required dir="auto" placeholder="Upload a .pdf, .docx (Word), or .pptx (PowerPoint) file above, or paste everyday document text here..." class="w-full p-3 rounded-xl surface-panel border border-theme text-xs sm:text-sm leading-relaxed"></textarea>
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
@@ -826,6 +770,71 @@
           <button type="submit" id="saveCustomBookBtn" class="px-4 py-2 rounded-xl accent-bg text-xs font-semibold">Save to Library</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal: Smart Personal Assistant (Talk, Summarize, Simplify, Extract Key Info) -->
+  <div id="assistantModal" class="hidden fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="card-panel border border-theme rounded-2xl max-w-2xl w-full p-5 sm:p-6 shadow-2xl max-h-[90vh] overflow-y-auto space-y-4">
+      <div class="flex items-center justify-between border-b border-theme pb-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold flex items-center gap-2">
+            <span class="accent-text">🧠</span>
+            <span>BTN3 Smart Document & Voice Assistant</span>
+          </h3>
+          <p class="text-xs text-muted">Talk to your documents: summarize presentations/PDFs, simplify complex text, extract key points, or ask questions.</p>
+        </div>
+        <button id="closeAssistantBtn" class="p-1.5 rounded-lg hover:opacity-75 text-lg">&times;</button>
+      </div>
+
+      <!-- One-Click Smart Actions on Current Document -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
+        <button type="button" id="assistantSummarizeBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-sky-400 font-semibold text-start transition">
+          📌 Summarize Document
+          <span class="block text-[10px] text-muted font-normal mt-0.5">Clear voice-ready overview</span>
+        </button>
+        <button type="button" id="assistantSimplifyBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-sky-400 font-semibold text-start transition">
+          💡 Simplify & Explain
+          <span class="block text-[10px] text-muted font-normal mt-0.5">Easy everyday language</span>
+        </button>
+        <button type="button" id="assistantExtractBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-sky-400 font-semibold text-start transition">
+          🔍 Extract Key Info
+          <span class="block text-[10px] text-muted font-normal mt-0.5">Facts, action items & takeaways</span>
+        </button>
+      </div>
+
+      <!-- Interactive Chat / Question Input + Mic -->
+      <form id="assistantChatForm" class="flex items-center gap-2">
+        <button type="button" id="assistantMicBtn" class="p-2.5 rounded-xl surface-panel border border-theme hover:border-rose-400 text-muted hover:text-rose-500 transition shrink-0" title="Speak Your Question">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 1a3 3 0 00-3 3v8a3 3 0 006 0V4a3 3 0 00-3-3z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 10v2a7 7 0 01-14 0v-2M12 19v4m-4 0h8" />
+          </svg>
+        </button>
+        <input id="assistantPromptInput" type="text" dir="auto" placeholder="Ask anything about this PDF, Word doc, or presentation..." class="flex-1 px-3.5 py-2.5 rounded-xl surface-panel border border-theme text-xs sm:text-sm focus:outline-none focus:border-sky-400" />
+        <button type="submit" id="assistantSendBtn" class="px-4 py-2.5 rounded-xl accent-bg text-xs sm:text-sm font-semibold hover:opacity-90 transition shrink-0 flex items-center gap-1.5">
+          <span>Ask</span>
+          <span id="assistantSpinner" class="hidden w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>
+        </button>
+      </form>
+
+      <!-- Assistant Response & Voice Summary Playback -->
+      <div id="assistantResponseBox" class="p-4 rounded-2xl surface-panel border border-theme space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="assistantResponseLabel" class="text-xs font-bold accent-text">Ready to help with your document</span>
+          <div class="flex items-center gap-2">
+            <button type="button" id="speakAssistantReplyBtn" class="px-3 py-1 rounded-lg accent-soft-bg text-xs font-semibold hover:opacity-90 transition">
+              ▶ Read Summary Aloud
+            </button>
+            <button type="button" id="saveAssistantAsChapterBtn" class="px-3 py-1 rounded-lg card-panel border border-theme text-xs font-semibold hover:border-sky-400 transition">
+              + Add to Doc
+            </button>
+          </div>
+        </div>
+        <div id="assistantResponseText" dir="auto" class="text-xs sm:text-sm leading-relaxed whitespace-pre-line text-[var(--text-primary)] max-h-60 overflow-y-auto">
+          Select a document on the left or upload a PDF, Word (.docx), or PowerPoint (.pptx) file, then tap Summarize, Simplify, Extract Key Info, or type/speak a question.
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1165,24 +1174,7 @@
       waveformBox: document.getElementById('waveformBox'),
       playerStatusTitle: document.getElementById('playerStatusTitle'),
       playerStatusSub: document.getElementById('playerStatusSub'),
-      voiceAvailabilityBadge: document.getElementById('voiceAvailabilityBadge'),
-      voiceAvailabilityNote: document.getElementById('voiceAvailabilityNote'),
-      // Command & Modals
-      commandForm: document.getElementById('commandForm'),
-      commandInput: document.getElementById('commandInput'),
-      micCommandBtn: document.getElementById('micCommandBtn'),
-      commandToast: document.getElementById('commandToast'),
-      commandToastText: document.getElementById('commandToastText'),
-      selectionPopover: document.getElementById('selectionPopover'),
-      readSelectionBtn: document.getElementById('readSelectionBtn'),
-      toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
-      closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-      settingsPopover: document.getElementById('settingsPopover'),
-      fontSizeSlider: document.getElementById('fontSizeSlider'),
-      fontSizeValue: document.getElementById('fontSizeValue'),
-      openGuideBtn: document.getElementById('openGuideBtn'),
-      closeGuideBtn: document.getElementById('closeGuideBtn'),
-      guideModal: document.getElementById('guideModal'),
+      // Custom Book Modal & PDF / Word / PPTX Upload
       openCustomBookBtn: document.getElementById('openCustomBookBtn'),
       closeCustomBookBtn: document.getElementById('closeCustomBookBtn'),
       cancelCustomBookBtn: document.getElementById('cancelCustomBookBtn'),
@@ -1194,6 +1186,23 @@
       pdfImportStatus: document.getElementById('pdfImportStatus'),
       pdfImportStatusText: document.getElementById('pdfImportStatusText'),
       saveCustomBookBtn: document.getElementById('saveCustomBookBtn'),
+      // Smart Assistant Modal & Quick Buttons
+      openAssistantBtn: document.getElementById('openAssistantBtn'),
+      assistantModal: document.getElementById('assistantModal'),
+      closeAssistantBtn: document.getElementById('closeAssistantBtn'),
+      quickVoiceSummaryBtn: document.getElementById('quickVoiceSummaryBtn'),
+      quickSimplifyBtn: document.getElementById('quickSimplifyBtn'),
+      assistantSummarizeBtn: document.getElementById('assistantSummarizeBtn'),
+      assistantSimplifyBtn: document.getElementById('assistantSimplifyBtn'),
+      assistantExtractBtn: document.getElementById('assistantExtractBtn'),
+      assistantChatForm: document.getElementById('assistantChatForm'),
+      assistantPromptInput: document.getElementById('assistantPromptInput'),
+      assistantMicBtn: document.getElementById('assistantMicBtn'),
+      assistantSpinner: document.getElementById('assistantSpinner'),
+      assistantResponseLabel: document.getElementById('assistantResponseLabel'),
+      assistantResponseText: document.getElementById('assistantResponseText'),
+      speakAssistantReplyBtn: document.getElementById('speakAssistantReplyBtn'),
+      saveAssistantAsChapterBtn: document.getElementById('saveAssistantAsChapterBtn'),
       // Photo OCR Modal
       openPhotoScanBtn: document.getElementById('openPhotoScanBtn'),
       photoScanModal: document.getElementById('photoScanModal'),
@@ -1399,6 +1408,48 @@
       return extracted;
     }
 
+    async function askDocumentAssistant(mode, userQuestion = '') {
+      const book = getCurrentBook();
+      const chapter = getCurrentChapter();
+      const fullDocContext = book.chapters
+        .map(ch => `[${ch.title}]\n${ch.paragraphs.join('\n')}`)
+        .join('\n\n')
+        .slice(0, 14000);
+
+      const langName = state.lang === 'ar' ? 'Arabic (with clear vowelization where helpful)' : state.lang === 'tr' ? 'Turkish' : 'English';
+
+      let taskPrompt = '';
+      if (mode === 'summarize') {
+        taskPrompt = `Provide a clear, natural voice-friendly summary of this document/presentation in ${langName}. Cover the main thesis, core sections, and key conclusions smoothly so it sounds great when read aloud.`;
+      } else if (mode === 'simplify') {
+        taskPrompt = `Rewrite and simplify the current section ("${chapter.title}") in plain, everyday, easy-to-understand ${langName}. Remove jargon and explain complex ideas simply for spoken listening.`;
+      } else if (mode === 'extract') {
+        taskPrompt = `Extract the most important information from this document in ${langName}: key facts/data, main takeaways, and practical action items or decisions.`;
+      } else {
+        taskPrompt = `Answer the user's question based on this document in ${langName}, extracting relevant details clearly and concisely for voice playback:\nQuestion: ${userQuestion}`;
+      }
+
+      const apiKey = "";
+      const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+
+      const response = await fetchWithRetry(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{
+              text: `You are BTN3, a smart personal document & voice assistant.\nDocument Title: "${book.title}"\nCurrent Section: "${chapter.title}"\n\n${taskPrompt}\n\nDocument Content:\n${fullDocContext}`
+            }]
+          }]
+        })
+      });
+
+      const data = await response.json();
+      const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim();
+      if (!reply) throw new Error('No response generated from assistant.');
+      return reply;
+    }
+
     // Rank voices prioritizing deep male/baritone voices when Bass/Baritone preset is active
     const DEEP_VOICE_KEYWORDS = [
       'ahmet', 'tolga', 'mehmet', 'murat', 'emir', // Turkish male voices
@@ -1482,36 +1533,112 @@
 
       if (state.selectedVoiceURI.startsWith('ai:')) {
         const aiObj = STUDIO_AI_VOICES.find(v => v.id === state.selectedVoiceURI) || sortedStudioVoices[0];
-        els.voiceAvailabilityBadge.textContent = 'AI Neural';
-        els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/20 text-sky-300';
-        els.voiceAvailabilityNote.textContent = prefix === 'tr'
-          ? `Stüdyo Yapay Zeka Sesi: ${aiObj.voiceName} • Doğal Türkçe & Bas Ton`
-          : prefix === 'ar'
-          ? `صوت الاستوديو الذكي (${aiObj.voiceName}) • قراءة عربية معربة وعميقة`
-          : `Studio AI Voice: ${aiObj.voiceName} • High-clarity Bass/Baritone`;
+        if (els.voiceAvailabilityBadge) {
+          els.voiceAvailabilityBadge.textContent = 'AI Neural';
+          els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-sky-500/20 text-sky-300';
+        }
+        if (els.voiceAvailabilityNote) {
+          els.voiceAvailabilityNote.textContent = prefix === 'tr'
+            ? `Stüdyo Yapay Zeka Sesi: ${aiObj.voiceName} • Doğal Türkçe & Bas Ton`
+            : prefix === 'ar'
+            ? `صوت الاستوديو الذكي (${aiObj.voiceName}) • قراءة عربية معربة وعميقة`
+            : `Studio AI Voice: ${aiObj.voiceName} • High-clarity Bass/Baritone`;
+        }
       } else {
-        els.voiceAvailabilityBadge.textContent = `${matchingSystemVoices.length} OS`;
-        els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300';
-        els.voiceAvailabilityNote.textContent = `Using device system voice (${prefix.toUpperCase()}). Switch to Studio AI anytime for richer bass.`;
+        if (els.voiceAvailabilityBadge) {
+          els.voiceAvailabilityBadge.textContent = `${matchingSystemVoices.length} OS`;
+          els.voiceAvailabilityBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/20 text-emerald-300';
+        }
+        if (els.voiceAvailabilityNote) {
+          els.voiceAvailabilityNote.textContent = `Using device system voice (${prefix.toUpperCase()}). Switch to Studio AI anytime for richer bass.`;
+        }
       }
     }
 
-    function splitIntoSentences(text, lang) {
-      if (typeof Intl !== 'undefined' && Intl.Segmenter) {
-        try {
-          const segmenter = new Intl.Segmenter(lang, { granularity: 'sentence' });
-          const segments = Array.from(segmenter.segment(text))
-            .map(s => s.segment.trim())
-            .filter(Boolean);
-          if (segments.length > 0) return segments;
-        } catch (e) {
-          // Fallback regex below
-        }
+    // ==========================================
+    // 6. PERSONAL OWNER LOCK & READER RENDERING
+    // ==========================================
+    const LOCK_STORAGE_KEY = 'btn3_owner_passcode_hash_v1';
+    const LOCK_HINT_KEY = 'btn3_owner_passcode_hint_v1';
+
+    function hashPasscode(pass) {
+      let h = 2166136261;
+      for (let i = 0; i < pass.length; i++) {
+        h ^= pass.charCodeAt(i);
+        h = Math.imul(h, 16777619);
       }
-      return text
-        .match(/[^.!?؟]+[.!?؟]+|[^.!?؟]+$/g)
-        ?.map(s => s.trim())
-        .filter(Boolean) || [text];
+      return (h >>> 0).toString(16);
+    }
+
+    function initPersonalLock() {
+      const overlay = document.getElementById('personalLockOverlay');
+      const setupForm = document.getElementById('lockSetupForm');
+      const unlockForm = document.getElementById('lockUnlockForm');
+      const hintEl = document.getElementById('lockHintDisplay');
+      if (!overlay || !setupForm || !unlockForm) return;
+
+      const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
+      const savedHint = localStorage.getItem(LOCK_HINT_KEY);
+
+      overlay.classList.remove('hidden');
+      if (savedHash) {
+        setupForm.classList.add('hidden');
+        unlockForm.classList.remove('hidden');
+        if (hintEl) {
+          if (savedHint) {
+            hintEl.textContent = `Hint: ${savedHint}`;
+            hintEl.classList.remove('hidden');
+          } else {
+            hintEl.classList.add('hidden');
+          }
+        }
+      } else {
+        unlockForm.classList.add('hidden');
+        setupForm.classList.remove('hidden');
+      }
+    }
+
+    function stopSpeech(resetUI = true) {
+      state.speechGenerationId += 1;
+      state.isPlaying = false;
+      state.isPaused = false;
+      try {
+        if (state.activeAudioEl) {
+          state.activeAudioEl.pause();
+          state.activeAudioEl.currentTime = 0;
+          state.activeAudioEl = null;
+        }
+      } catch (_) {}
+      try {
+        if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
+      } catch (_) {}
+      if (resetUI) {
+        updatePlayerUI();
+      }
+    }
+
+    function updatePlayerUI() {
+      if (state.isPlaying && !state.isPaused) {
+        els.playIcon?.classList.add('hidden');
+        els.pauseIcon?.classList.remove('hidden');
+        if (els.playPauseLabel) els.playPauseLabel.textContent = UI_STRINGS[state.lang]?.pause || 'Pause';
+        els.waveformBox?.classList.remove('eq-paused');
+      } else {
+        els.playIcon?.classList.remove('hidden');
+        els.pauseIcon?.classList.add('hidden');
+        if (els.playPauseLabel) els.playPauseLabel.textContent = UI_STRINGS[state.lang]?.play || 'Play';
+        els.waveformBox?.classList.add('eq-paused');
+      }
+    }
+
+    function showCommandToast(message) {
+      const toast = document.getElementById('commandToast');
+      const toastText = document.getElementById('commandToastText');
+      if (!toast || !toastText) return;
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
     }
 
     function getCurrentBook() {
@@ -1526,1259 +1653,286 @@
       return book.chapters[state.chapterIndex];
     }
 
-    function renderApp() {
+    function splitIntoSentences(text) {
+      const cleaned = (text || '').replace(/\s+/g, ' ').trim();
+      if (!cleaned) return [];
+      const matches = cleaned.match(/[^.!?؟۔…\n]+(?:[.!?؟…]+|\n|$)/g);
+      return matches ? matches.map(s => s.trim()).filter(Boolean) : [cleaned];
+    }
+
+    function applyLocalization() {
+      const strings = UI_STRINGS[state.lang] || UI_STRINGS.en;
       const book = getCurrentBook();
-      const chapter = getCurrentChapter();
-      const ui = UI_STRINGS[state.lang];
-      const isRTL = book.dir === 'rtl';
+      const isRtl = (book?.dir || (state.lang === 'ar' ? 'rtl' : 'ltr')) === 'rtl';
 
       document.documentElement.lang = state.lang;
-      els.workspace.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
-      els.dirBadge.textContent = isRTL ? 'RTL • عربي' : `LTR • ${state.lang.toUpperCase()}`;
-
-      document.getElementById('lblLibrary').textContent = ui.library;
-      document.getElementById('lblChapters').textContent = ui.chapters;
-      document.getElementById('lblAddBook').textContent = ui.addBook;
-      if (document.getElementById('lblScanPhoto')) {
-        document.getElementById('lblScanPhoto').textContent = ui.scanPhoto;
-      }
-      document.getElementById('lblReadThisChapter').textContent = ui.readChapter;
-      document.getElementById('lblReadSelection').textContent = ui.readSelection;
-      document.getElementById('lblAppearance').textContent = ui.appearance;
-      document.getElementById('lblTheme').textContent = ui.theme;
-      document.getElementById('lblFont').textContent = ui.font;
-      document.getElementById('lblFontSize').textContent = ui.fontSize;
-      document.getElementById('lblVoiceStatusTitle').textContent = ui.ttsTitle;
-      els.commandInput.placeholder = ui.placeholder;
-      els.prevChapterBtn.textContent = ui.prev;
-      els.nextChapterBtn.textContent = ui.next;
+      document.documentElement.dir = isRtl ? 'rtl' : 'ltr';
+      if (els.readerContent) els.readerContent.dir = isRtl ? 'rtl' : 'ltr';
+      if (els.dirBadge) els.dirBadge.textContent = isRtl ? 'RTL' : 'LTR';
 
       document.querySelectorAll('.lang-btn').forEach(btn => {
         const active = btn.dataset.lang === state.lang;
-        btn.className = `lang-btn px-2.5 py-1 rounded-lg transition ${
-          active ? 'accent-bg font-semibold shadow-xs' : 'text-muted hover:opacity-80'
-        }`;
+        btn.className = active
+          ? 'lang-btn px-2.5 py-1 rounded-lg accent-bg font-semibold transition'
+          : 'lang-btn px-2.5 py-1 rounded-lg text-muted hover:opacity-80 transition';
       });
 
-      const books = LIBRARY_DATA[state.lang];
-      els.bookList.innerHTML = books.map((b, idx) => {
-        const active = idx === state.bookIndex;
-        return `
-          <button onclick="selectBook(${idx})" class="w-full text-start p-2.5 rounded-xl border transition ${
-            active ? 'card-panel border-theme shadow-xs font-semibold' : 'border-transparent hover:bg-black/5 dark:hover:bg-white/5 text-muted'
-          }">
-            <div class="text-xs sm:text-sm truncate">${b.title}</div>
-            <div class="text-[11px] opacity-75 truncate">${b.author}</div>
-          </button>
-        `;
-      }).join('');
+      const lblLibrary = document.getElementById('lblLibrary');
+      const lblChapters = document.getElementById('lblChapters');
+      const lblAddBook = document.getElementById('lblAddBook');
+      const lblReadThisChapter = document.getElementById('lblReadThisChapter');
+      const lblReadSelection = document.getElementById('lblReadSelection');
+      const lblAppearance = document.getElementById('lblAppearance');
+      const lblTheme = document.getElementById('lblTheme');
+      const lblFont = document.getElementById('lblFont');
+      const lblFontSize = document.getElementById('lblFontSize');
+      const lblVoiceStatusTitle = document.getElementById('lblVoiceStatusTitle');
+      const cmdInput = document.getElementById('commandInput');
 
-      els.chapterList.innerHTML = book.chapters.map((ch, idx) => {
-        const active = idx === state.chapterIndex;
-        return `
-          <button onclick="selectChapter(${idx}, false)" class="w-full text-start px-3 py-2 rounded-xl text-xs sm:text-sm transition flex items-center justify-between gap-2 ${
-            active ? 'accent-soft-bg font-semibold' : 'text-muted hover:bg-black/5 dark:hover:bg-white/5'
-          }">
-            <span class="truncate">${ch.title}</span>
-            ${active ? '<span class="w-1.5 h-1.5 rounded-full bg-current shrink-0"></span>' : ''}
-          </button>
-        `;
-      }).join('');
+      if (lblLibrary) lblLibrary.textContent = strings.library;
+      if (lblChapters) lblChapters.textContent = strings.chapters;
+      if (lblAddBook) lblAddBook.textContent = strings.addBook;
+      if (lblReadThisChapter) lblReadThisChapter.textContent = strings.readChapter;
+      if (lblReadSelection) lblReadSelection.textContent = strings.readSelection;
+      if (lblAppearance) lblAppearance.textContent = strings.appearance;
+      if (lblTheme) lblTheme.textContent = strings.theme;
+      if (lblFont) lblFont.textContent = strings.font;
+      if (lblFontSize) lblFontSize.textContent = strings.fontSize;
+      if (lblVoiceStatusTitle) lblVoiceStatusTitle.textContent = strings.ttsTitle;
+      if (cmdInput) cmdInput.placeholder = strings.placeholder;
+      if (els.prevChapterBtn) els.prevChapterBtn.textContent = strings.prev;
+      if (els.nextChapterBtn) els.nextChapterBtn.textContent = strings.next;
 
-      els.bookCategoryBadge.textContent = book.category;
-      els.bookTitle.textContent = book.title;
-      els.bookAuthor.textContent = book.author;
-      els.chapterHeading.textContent = chapter.title;
-      els.chapterProgressText.textContent = ui.chapterOf(state.chapterIndex + 1, book.chapters.length);
-
-      const totalWords = chapter.paragraphs.join(' ').split(/\s+/).length;
-      const mins = Math.max(1, Math.round(totalWords / 160));
-      els.readingTimeBadge.textContent = state.lang === 'ar' ? `~${mins} دقيقة للقراءة` : state.lang === 'tr' ? `~${mins} dk okuma` : `~${mins} min read`;
-
-      els.prevChapterBtn.disabled = state.chapterIndex === 0;
-      els.nextChapterBtn.disabled = state.chapterIndex === book.chapters.length - 1;
-
-      if (state.lang === 'ar') {
-        els.arabicTashkeelToolbar.classList.remove('hidden');
-        els.toggleTashkeelVisualBtn.textContent = state.showTashkeelVisual ? 'إخفاء الحركات بصرياً' : 'إظهار الحركات';
-      } else {
-        els.arabicTashkeelToolbar.classList.add('hidden');
+      if (els.arabicTashkeelToolbar) {
+        els.arabicTashkeelToolbar.classList.toggle('hidden', state.lang !== 'ar');
       }
 
-      state.sentences = [];
-      let sentenceCounter = 0;
+      if (!state.isPlaying) {
+        if (els.playerStatusTitle) els.playerStatusTitle.textContent = strings.ready;
+        if (els.playerStatusSub) els.playerStatusSub.textContent = strings.readySub;
+      }
 
-      els.readerContent.className = `${
-        state.fontFamily === 'serif' ? 'reader-serif' : 'reader-sans'
-      } space-y-5 select-text`;
-      els.readerContent.style.fontSize = `${state.fontSize}px`;
+      updatePlayerUI();
+    }
 
-      els.readerContent.innerHTML = chapter.paragraphs.map(para => {
-        const paraSentences = splitIntoSentences(para, state.lang);
-        const spansHTML = paraSentences.map(sentenceText => {
-          const sIdx = sentenceCounter++;
-          const displayText = (state.lang === 'ar' && !state.showTashkeelVisual)
-            ? stripTashkeel(sentenceText)
-            : sentenceText;
-          state.sentences.push({
-            index: sIdx,
-            text: displayText,
-            spokenText: sentenceText
+    function renderLibraryAndChapters() {
+      const books = LIBRARY_DATA[state.lang] || LIBRARY_DATA.en;
+      const book = getCurrentBook();
+
+      if (els.bookList) {
+        els.bookList.innerHTML = '';
+        books.forEach((b, idx) => {
+          const btn = document.createElement('button');
+          const active = idx === state.bookIndex;
+          btn.type = 'button';
+          btn.className = active
+            ? 'w-full text-start p-2.5 rounded-xl accent-soft-bg border border-current/20 transition'
+            : 'w-full text-start p-2.5 rounded-xl card-panel border border-theme hover:opacity-85 transition';
+          btn.innerHTML = `
+            <div class="text-xs font-bold truncate">${b.title}</div>
+            <div class="text-[11px] text-muted truncate">${b.author}</div>
+          `;
+          btn.addEventListener('click', () => {
+            stopSpeech(true);
+            state.bookIndex = idx;
+            state.chapterIndex = 0;
+            renderApp();
           });
-          return `<span class="sentence-span" data-sentence-idx="${sIdx}" onclick="jumpToSentence(${sIdx})">${escapeHTML(displayText)}</span>`;
-        }).join(' ');
-        return `<p class="leading-relaxed">${spansHTML}</p>`;
-      }).join('');
-
-      state.sentences.forEach(s => {
-        s.element = els.readerContent.querySelector(`[data-sentence-idx="${s.index}"]`);
-      });
-
-      populateVoicesForLanguage();
-      updatePlayerUI();
-    }
-
-    function escapeHTML(str) {
-      return str.replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    // ==========================================
-    // 6. WEB SPEECH SYNTHESIS (TTS) ENGINE
-    // ==========================================
-    function loadVoices() {
-      state.voices = window.speechSynthesis ? window.speechSynthesis.getVoices() : [];
-      populateVoicesForLanguage();
-    }
-
-    if ('speechSynthesis' in window) {
-      loadVoices();
-      window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
-
-    function prepareSpeechText(rawText, lang) {
-      let text = rawText.trim();
-      if (lang === 'tr') {
-        text = text
-          .replace(/([,;:])\s*/g, '$1  ')
-          .replace(/’/g, "'");
-      }
-      return text;
-    }
-
-    function clearHighlights() {
-      els.readerContent.querySelectorAll('.sentence-active').forEach(el => {
-        el.classList.remove('sentence-active');
-      });
-      els.readerContent.querySelectorAll('.word-active').forEach(el => {
-        const parent = el.parentNode;
-        if (parent) {
-          parent.replaceChild(document.createTextNode(el.textContent), el);
-          parent.normalize();
-        }
-      });
-    }
-
-    function highlightWordAtCharIndex(sentenceObj, charIndex) {
-      if (!sentenceObj || !sentenceObj.element) return;
-      const fullText = sentenceObj.text || '';
-      if (!fullText || charIndex < 0 || charIndex >= fullText.length) return;
-
-      let start = charIndex;
-      while (start > 0 && !/\s/.test(fullText[start - 1])) start--;
-      let end = charIndex;
-      while (end < fullText.length && !/\s/.test(fullText[end])) end++;
-      if (end <= start) return;
-
-      sentenceObj.element.querySelectorAll('.word-active').forEach(w => {
-        const p = w.parentNode;
-        if (p) {
-          p.replaceChild(document.createTextNode(w.textContent), w);
-          p.normalize();
-        }
-      });
-
-      const before = fullText.slice(0, start);
-      const word = fullText.slice(start, end);
-      const after = fullText.slice(end);
-
-      sentenceObj.element.innerHTML =
-        `${escapeHTML(before)}<span class="word-active">${escapeHTML(word)}</span>${escapeHTML(after)}`;
-    }
-
-    function stopSpeech(resetIndex = false) {
-      state.speechGenerationId++;
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-      if (state.activeAudioEl) {
-        state.activeAudioEl.pause();
-        state.activeAudioEl.src = '';
-        state.activeAudioEl = null;
-      }
-      state.isPlaying = false;
-      state.isPaused = false;
-      state.readingSelectionMode = false;
-      clearHighlights();
-      if (resetIndex) {
-        state.currentSentenceIndex = 0;
-      }
-      updatePlayerUI();
-    }
-
-    async function speakSentence(index) {
-      if (index < 0 || index >= state.sentences.length) {
-        stopSpeech(true);
-        showCommandToast(
-          state.lang === 'ar' ? 'انتهت قراءة الفصل.' :
-          state.lang === 'tr' ? 'Bölüm okuması tamamlandı.' :
-          'Finished reading chapter.'
-        );
-        return;
+          els.bookList.appendChild(btn);
+        });
       }
 
-      const genId = ++state.speechGenerationId;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      if (state.activeAudioEl) {
-        state.activeAudioEl.pause();
-        state.activeAudioEl = null;
-      }
-      clearHighlights();
-
-      state.currentSentenceIndex = index;
-      state.isPlaying = true;
-      state.isPaused = false;
-      state.readingSelectionMode = false;
-
-      const sentenceObj = state.sentences[index];
-      if (sentenceObj.element) {
-        sentenceObj.element.classList.add('sentence-active');
-        sentenceObj.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      }
-
-      const textToSpeak = prepareSpeechText(sentenceObj.spokenText || sentenceObj.text, state.lang);
-
-      if (state.selectedVoiceURI.startsWith('ai:')) {
-        const aiVoiceName = state.selectedVoiceURI.replace('ai:', '');
-        els.playerStatusTitle.textContent = state.lang === 'ar' ? 'جاري تحضير الصوت الذكي...' : state.lang === 'tr' ? 'Stüdyo sesi hazırlanıyor...' : 'Generating Studio AI voice...';
-        els.playerStatusSub.textContent = `${aiVoiceName} • ${state.currentSentenceIndex + 1}/${state.sentences.length}`;
-
-        try {
-          const audioUrl = await synthesizeStudioAIVoice(textToSpeak, state.lang, aiVoiceName, state.tonePreset);
-          if (genId !== state.speechGenerationId || !state.isPlaying) return;
-
-          if (index + 1 < state.sentences.length) {
-            const nextTxt = prepareSpeechText(state.sentences[index + 1].spokenText || state.sentences[index + 1].text, state.lang);
-            synthesizeStudioAIVoice(nextTxt, state.lang, aiVoiceName, state.tonePreset).catch(() => {});
-          }
-
-          const audio = new Audio(audioUrl);
-          audio.playbackRate = state.rate;
-          audio.volume = state.volume;
-          state.activeAudioEl = audio;
-
-          audio.onended = () => {
-            if (genId === state.speechGenerationId && state.isPlaying && !state.isPaused && !state.readingSelectionMode) {
-              speakSentence(state.currentSentenceIndex + 1);
-            }
-          };
-
-          audio.onerror = () => {
-            if (genId === state.speechGenerationId) {
-              speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
-            }
-          };
-
-          updatePlayerUI();
-          await audio.play();
-          return;
-        } catch (err) {
-          if (genId !== state.speechGenerationId) return;
-          speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
-          return;
-        }
-      }
-
-      speakWithBrowserTTS(sentenceObj, textToSpeak, genId);
-    }
-
-    function speakWithBrowserTTS(sentenceObj, textToSpeak, genId) {
-      if (!('speechSynthesis' in window)) {
-        showCommandToast('Speech synthesis is not supported in this browser.');
-        return;
-      }
-
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      const chosenVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
-      if (chosenVoice) {
-        utterance.voice = chosenVoice;
-      }
-      utterance.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
-      utterance.rate = state.rate;
-      utterance.pitch = state.pitch;
-      utterance.volume = state.volume;
-
-      utterance.onboundary = (event) => {
-        if (event.name === 'word') {
-          highlightWordAtCharIndex(sentenceObj, event.charIndex);
-        }
-      };
-
-      utterance.onend = () => {
-        if (genId === state.speechGenerationId && state.isPlaying && !state.isPaused && !state.readingSelectionMode) {
-          speakSentence(state.currentSentenceIndex + 1);
-        }
-      };
-
-      utterance.onerror = (e) => {
-        if (e.error !== 'interrupted' && e.error !== 'canceled') {
-          state.isPlaying = false;
-          updatePlayerUI();
-        }
-      };
-
-      updatePlayerUI();
-      window.speechSynthesis.speak(utterance);
-    }
-
-    async function speakSelectedSnippet(customText) {
-      const textToRead = (customText || state.selectedTextBuffer || '').trim();
-      if (!textToRead) {
-        showCommandToast(
-          state.lang === 'ar' ? 'يرجى تحديد نص أولاً.' :
-          state.lang === 'tr' ? 'Lütfen önce okunacak bir bölüm seçin.' :
-          'Please highlight some text in the book first.'
-        );
-        return;
-      }
-
-      const genId = ++state.speechGenerationId;
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      if (state.activeAudioEl) {
-        state.activeAudioEl.pause();
-        state.activeAudioEl = null;
-      }
-      clearHighlights();
-
-      state.isPlaying = true;
-      state.isPaused = false;
-      state.readingSelectionMode = true;
-
-      const preparedSnippet = prepareSpeechText(textToRead, state.lang);
-
-      if (state.selectedVoiceURI.startsWith('ai:')) {
-        const aiVoiceName = state.selectedVoiceURI.replace('ai:', '');
-        updatePlayerUI(textToRead);
-        try {
-          const audioUrl = await synthesizeStudioAIVoice(preparedSnippet, state.lang, aiVoiceName, state.tonePreset);
-          if (genId !== state.speechGenerationId || !state.isPlaying) return;
-          const audio = new Audio(audioUrl);
-          audio.playbackRate = state.rate;
-          audio.volume = state.volume;
-          state.activeAudioEl = audio;
-          audio.onended = () => {
-            if (genId === state.speechGenerationId) {
-              state.isPlaying = false;
-              state.isPaused = false;
-              state.readingSelectionMode = false;
-              updatePlayerUI();
-            }
-          };
-          await audio.play();
-          return;
-        } catch (err) {
-          if (genId !== state.speechGenerationId) return;
-        }
-      }
-
-      const utterance = new SpeechSynthesisUtterance(preparedSnippet);
-      const chosenVoice = state.voices.find(v => v.voiceURI === state.selectedVoiceURI);
-      if (chosenVoice) utterance.voice = chosenVoice;
-      utterance.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
-      utterance.rate = state.rate;
-      utterance.pitch = state.pitch;
-      utterance.volume = state.volume;
-
-      utterance.onend = () => {
-        state.isPlaying = false;
-        state.isPaused = false;
-        state.readingSelectionMode = false;
-        updatePlayerUI();
-      };
-
-      updatePlayerUI(textToRead);
-      window.speechSynthesis.speak(utterance);
-    }
-
-    function togglePlayPause() {
-      if (state.activeAudioEl) {
-        if (state.isPlaying && !state.isPaused) {
-          state.activeAudioEl.pause();
-          state.isPaused = true;
-          updatePlayerUI();
-        } else if (state.isPlaying && state.isPaused) {
-          state.activeAudioEl.play();
-          state.isPaused = false;
-          updatePlayerUI();
-        }
-        return;
-      }
-
-      if (!('speechSynthesis' in window)) return;
-
-      if (state.isPlaying && !state.isPaused) {
-        window.speechSynthesis.pause();
-        state.isPaused = true;
-        updatePlayerUI();
-      } else if (state.isPlaying && state.isPaused) {
-        window.speechSynthesis.resume();
-        state.isPaused = false;
-        updatePlayerUI();
-      } else {
-        speakSentence(state.currentSentenceIndex);
+      if (els.chapterList) {
+        els.chapterList.innerHTML = '';
+        book.chapters.forEach((ch, idx) => {
+          const btn = document.createElement('button');
+          const active = idx === state.chapterIndex;
+          btn.type = 'button';
+          btn.className = active
+            ? 'w-full text-start px-3 py-2 rounded-xl accent-bg text-xs font-semibold truncate transition'
+            : 'w-full text-start px-3 py-2 rounded-xl text-xs text-muted hover:bg-black/5 dark:hover:bg-white/5 truncate transition';
+          btn.textContent = ch.title;
+          btn.addEventListener('click', () => {
+            stopSpeech(true);
+            state.chapterIndex = idx;
+            renderApp();
+          });
+          els.chapterList.appendChild(btn);
+        });
       }
     }
 
-    function updatePlayerUI(selectionPreview = '') {
-      const ui = UI_STRINGS[state.lang];
+    function renderChapterReader() {
       const book = getCurrentBook();
       const chapter = getCurrentChapter();
+      const strings = UI_STRINGS[state.lang] || UI_STRINGS.en;
 
-      if (state.isPlaying && !state.isPaused) {
-        els.playIcon.classList.add('hidden');
-        els.pauseIcon.classList.remove('hidden');
-        els.playPauseLabel.textContent = ui.pause;
-        els.waveformBox.classList.remove('eq-paused');
+      if (els.bookCategoryBadge) els.bookCategoryBadge.textContent = book.category || 'Document';
+      if (els.bookTitle) els.bookTitle.textContent = book.title;
+      if (els.bookAuthor) els.bookAuthor.textContent = book.author || '';
+      if (els.chapterHeading) els.chapterHeading.textContent = chapter.title;
 
-        if (state.readingSelectionMode) {
-          els.playerStatusTitle.textContent = state.lang === 'ar' ? 'قراءة النص المحدد' : state.lang === 'tr' ? 'Seçili Metin Okunuyor' : 'Reading Selection';
-          els.playerStatusSub.textContent = selectionPreview || state.selectedTextBuffer;
+      const totalWords = chapter.paragraphs.join(' ').trim().split(/\s+/).filter(Boolean).length;
+      const estMins = Math.max(1, Math.ceil(totalWords / 180));
+      if (els.readingTimeBadge) els.readingTimeBadge.textContent = `~${estMins} min read`;
+
+      if (els.chapterProgressText) {
+        els.chapterProgressText.textContent = strings.chapterOf(state.chapterIndex + 1, book.chapters.length);
+      }
+      if (els.prevChapterBtn) els.prevChapterBtn.disabled = state.chapterIndex <= 0;
+      if (els.nextChapterBtn) els.nextChapterBtn.disabled = state.chapterIndex >= book.chapters.length - 1;
+
+      if (els.readerContent) {
+        els.readerContent.className = `${state.fontFamily === 'sans' ? 'reader-sans' : 'reader-serif'} space-y-5 leading-relaxed select-text`;
+        els.readerContent.style.fontSize = `${state.fontSize}px`;
+        els.readerContent.innerHTML = '';
+
+        state.sentences = [];
+        let globalSentenceIdx = 0;
+
+        chapter.paragraphs.forEach(paraText => {
+          const pEl = document.createElement('p');
+          const sentenceChunks = splitIntoSentences(paraText);
+
+          sentenceChunks.forEach(rawSentence => {
+            const displayText = (state.lang === 'ar' && !state.showTashkeelVisual)
+              ? stripTashkeel(rawSentence)
+              : rawSentence;
+
+            const span = document.createElement('span');
+            span.className = 'sentence-span';
+            span.dataset.sentenceIndex = String(globalSentenceIdx);
+            span.textContent = displayText + ' ';
+
+            const idxCopy = globalSentenceIdx;
+            span.addEventListener('click', () => {
+              state.currentSentenceIndex = idxCopy;
+              highlightSentence(idxCopy);
+            });
+
+            pEl.appendChild(span);
+            state.sentences.push({
+              id: idxCopy,
+              text: displayText,
+              spokenText: rawSentence,
+              element: span
+            });
+            globalSentenceIdx += 1;
+          });
+
+          els.readerContent.appendChild(pEl);
+        });
+      }
+    }
+
+    function highlightSentence(index) {
+      state.sentences.forEach((s, idx) => {
+        if (!s.element) return;
+        if (idx === index) {
+          s.element.classList.add('sentence-active');
+          s.element.scrollIntoView({ behavior: 'smooth', block: 'center' });
         } else {
-          els.playerStatusTitle.textContent = chapter.title;
-          els.playerStatusSub.textContent = `${book.title} • ${state.currentSentenceIndex + 1}/${state.sentences.length}`;
+          s.element.classList.remove('sentence-active');
         }
-      } else if (state.isPaused) {
-        els.playIcon.classList.remove('hidden');
-        els.pauseIcon.classList.add('hidden');
-        els.playPauseLabel.textContent = ui.play;
-        els.waveformBox.classList.add('eq-paused');
-        els.playerStatusTitle.textContent = state.lang === 'ar' ? 'متوقف مؤقتاً' : state.lang === 'tr' ? 'Duraklatıldı' : 'Paused';
-      } else {
-        els.playIcon.classList.remove('hidden');
-        els.pauseIcon.classList.add('hidden');
-        els.playPauseLabel.textContent = ui.play;
-        els.waveformBox.classList.add('eq-paused');
-        els.playerStatusTitle.textContent = ui.ready;
-        els.playerStatusSub.textContent = ui.readySub;
-      }
-    }
-
-    // ==========================================
-    // 7. NAVIGATION & SELECTION HANDLERS
-    // ==========================================
-    window.selectBook = function(index) {
-      stopSpeech(true);
-      state.bookIndex = index;
-      state.chapterIndex = 0;
-      renderApp();
-    };
-
-    window.selectChapter = function(index, autoPlay = false) {
-      const book = getCurrentBook();
-      if (index < 0 || index >= book.chapters.length) return false;
-      stopSpeech(true);
-      state.chapterIndex = index;
-      renderApp();
-      if (autoPlay) {
-        setTimeout(() => speakSentence(0), 120);
-      }
-      return true;
-    };
-
-    window.jumpToSentence = function(index) {
-      const sel = window.getSelection();
-      if (sel && sel.toString().trim().length > 2) return;
-      speakSentence(index);
-    };
-
-    function switchLanguage(newLang) {
-      if (!['en', 'tr', 'ar'].includes(newLang)) return;
-      stopSpeech(true);
-      state.lang = newLang;
-      state.bookIndex = 0;
-      state.chapterIndex = 0;
-
-      if (state.customRateOverrides[newLang] !== undefined) {
-        state.rate = state.customRateOverrides[newLang];
-      } else {
-        state.rate = newLang === 'tr' ? 0.85 : 0.95;
-      }
-      syncSpeedControls(state.rate);
-
-      renderApp();
-    }
-
-    function syncSpeedControls(newRate) {
-      state.rate = Math.min(3.50, Math.max(0.25, +Number(newRate).toFixed(2)));
-      const formatted = `${state.rate.toFixed(2).replace(/\.00$/, '.0')}x`;
-      els.rateSlider.value = state.rate;
-      els.rateValue.textContent = formatted;
-      if (els.rateSliderStudio) els.rateSliderStudio.value = state.rate;
-      if (els.rateValueStudio) els.rateValueStudio.textContent = formatted;
-    }
-
-    function applyTonePreset(preset) {
-      state.tonePreset = preset;
-      if (preset === 'deep-bass') {
-        state.pitch = 0.68;
-      } else if (preset === 'baritone') {
-        state.pitch = 0.82;
-      } else {
-        state.pitch = 0.98;
-      }
-      els.pitchSlider.value = state.pitch;
-      els.pitchValue.textContent = state.pitch.toFixed(2);
-
-      document.querySelectorAll('.tone-preset-btn').forEach(btn => {
-        const isCurrent = btn.dataset.tonePreset === preset;
-        btn.className = `tone-preset-btn px-2 py-0.5 rounded-md text-[11px] transition ${
-          isCurrent ? 'accent-bg font-semibold' : 'surface-panel border border-theme hover:border-sky-400'
-        }`;
       });
+    }
 
+    function renderApp() {
+      document.body.setAttribute('data-theme', state.theme);
+      applyLocalization();
+      renderLibraryAndChapters();
+      renderChapterReader();
       populateVoicesForLanguage();
-      if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
-      }
     }
 
-    function handleTextSelection() {
-      const sel = window.getSelection();
-      const text = sel ? sel.toString().trim() : '';
-      if (text.length > 1 && els.readerContent.contains(sel.anchorNode)) {
-        state.selectedTextBuffer = text;
-        const range = sel.getRangeAt(0);
-        const rect = range.getBoundingClientRect();
-        els.selectionPopover.style.left = `${Math.min(window.innerWidth - 90, Math.max(90, rect.left + rect.width / 2))}px`;
-        els.selectionPopover.style.top = `${Math.max(70, rect.top - 8)}px`;
-        els.selectionPopover.classList.remove('hidden');
-      } else {
-        els.selectionPopover.classList.add('hidden');
-      }
-    }
-
-    document.addEventListener('mouseup', handleTextSelection);
-    document.addEventListener('keyup', handleTextSelection);
-    document.addEventListener('touchend', () => setTimeout(handleTextSelection, 100));
-
-    els.readSelectionBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      els.selectionPopover.classList.add('hidden');
-      speakSelectedSnippet(state.selectedTextBuffer);
-    });
-
-    // ==========================================
-    // 8. MULTILINGUAL COMMAND PARSER (EN / TR / AR)
-    // ==========================================
-    function showCommandToast(msg) {
-      els.commandToastText.textContent = msg;
-      els.commandToast.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => {
-        els.commandToast.classList.add('hidden');
-      }, 4500);
-    }
-
-    function parseChapterNumber(cmd) {
-      const digitMatch = cmd.match(/\b(\d+)\b/);
-      if (digitMatch) return parseInt(digitMatch[1], 10);
-
-      const wordMap = [
-        { num: 1, words: ['one', 'first', 'bir', 'birinci', 'الأول', 'واحد', 'اول'] },
-        { num: 2, words: ['two', 'second', 'iki', 'ikinci', 'الثاني', 'اثنين', 'ثاني'] },
-        { num: 3, words: ['three', 'third', 'üç', 'üçüncü', 'الثالث', 'ثلاثة', 'ثالث'] },
-        { num: 4, words: ['four', 'fourth', 'dört', 'dördüncü', 'الرابع', 'أربعة', 'رابع'] },
-        { num: 5, words: ['five', 'fifth', 'beş', 'beşinci', 'الخامس', 'خمسة', 'خامس'] }
-      ];
-
-      for (const entry of wordMap) {
-        if (entry.words.some(w => cmd.includes(w))) {
-          return entry.num;
-        }
-      }
-      return null;
-    }
-
-    function executeCommand(rawInput) {
-      const cmd = rawInput.trim().toLowerCase();
-      if (!cmd) return;
-
-      if (/(turkish|türkçe|التركية|تركي)/.test(cmd)) {
-        switchLanguage('tr');
-        showCommandToast('Dil Türkçe olarak değiştirildi.');
-        return;
-      }
-      if (/(arabic|arapça|العربية|عربي)/.test(cmd)) {
-        switchLanguage('ar');
-        showCommandToast('تم التبديل إلى اللغة العربية.');
-        return;
-      }
-      if (/(english|ingilizce|الإنجليزية|انجليزي)/.test(cmd)) {
-        switchLanguage('en');
-        showCommandToast('Switched language to English.');
-        return;
-      }
-
-      if (/(selection|selected|highlight|seçili|seçilen|المحدد|المظلل)/.test(cmd)) {
-        const liveSel = window.getSelection()?.toString().trim();
-        speakSelectedSnippet(liveSel || state.selectedTextBuffer);
-        showCommandToast('Reading selected text...');
-        return;
-      }
-
-      if (/(chapter|bölüm|الفصل|فصل)/.test(cmd)) {
-        const num = parseChapterNumber(cmd);
-        const book = getCurrentBook();
-
-        if (/(next|sonraki|التالي)/.test(cmd)) {
-          if (selectChapter(state.chapterIndex + 1, true)) {
-            showCommandToast(`Reading ${getCurrentChapter().title}`);
-          } else {
-            showCommandToast('Already on the last chapter.');
-          }
-          return;
-        }
-        if (/(prev|previous|önceki|السابق)/.test(cmd)) {
-          if (selectChapter(state.chapterIndex - 1, true)) {
-            showCommandToast(`Reading ${getCurrentChapter().title}`);
-          } else {
-            showCommandToast('Already on the first chapter.');
-          }
-          return;
-        }
-
-        if (num !== null) {
-          const targetIdx = num - 1;
-          if (targetIdx >= 0 && targetIdx < book.chapters.length) {
-            selectChapter(targetIdx, true);
-            showCommandToast(`Reading ${book.chapters[targetIdx].title}`);
-          } else {
-            showCommandToast(`Chapter ${num} does not exist in this book (1–${book.chapters.length}).`);
-          }
-          return;
-        }
-
-        speakSentence(0);
-        showCommandToast(`Reading ${getCurrentChapter().title}`);
-        return;
-      }
-
-      if (/(pause|duraklat|dur|توقف|قف)/.test(cmd)) {
-        if (state.isPlaying && !state.isPaused) togglePlayPause();
-        showCommandToast('Playback paused.');
-        return;
-      }
-      if (/(resume|continue|play|read|devam|oku|استمر|أكمل|اقرأ)/.test(cmd)) {
-        if (state.isPaused) {
-          togglePlayPause();
-        } else if (!state.isPlaying) {
-          speakSentence(state.currentSentenceIndex);
-        }
-        showCommandToast('Reading aloud...');
-        return;
-      }
-
-      if (/(speed up|faster|hızlandır|hızlı|أسرع|سرع)/.test(cmd)) {
-        syncSpeedControls(state.rate + 0.25);
-        state.customRateOverrides[state.lang] = state.rate;
-        showCommandToast(`Reading speed set to ${state.rate}x`);
-        if (state.isPlaying && !state.isPaused) speakSentence(state.currentSentenceIndex);
-        return;
-      }
-      if (/(slow down|slower|yavaşlat|yavaş|أبطأ|بطئ)/.test(cmd)) {
-        syncSpeedControls(state.rate - 0.20);
-        state.customRateOverrides[state.lang] = state.rate;
-        showCommandToast(`Reading speed set to ${state.rate}x`);
-        if (state.isPlaying && !state.isPaused) speakSentence(state.currentSentenceIndex);
-        return;
-      }
-
-      showCommandToast(`Command not recognized: "${rawInput}". Click "?" for examples.`);
-    }
-
-    els.commandForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const val = els.commandInput.value;
-      if (val.trim()) {
-        executeCommand(val);
-        els.commandInput.value = '';
-      }
-    });
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    let recognition = null;
-
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        els.micCommandBtn.classList.add('text-red-600', 'mic-listening');
-        showCommandToast(
-          state.lang === 'ar' ? 'جاري الاستماع للأمر الصوتي...' :
-          state.lang === 'tr' ? 'Sesli komut dinleniyor...' :
-          'Listening for voice command...'
-        );
-      };
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        els.commandInput.value = transcript;
-        executeCommand(transcript);
-      };
-
-      recognition.onerror = (event) => {
-        showCommandToast(`Voice recognition error: ${event.error}`);
-      };
-
-      recognition.onend = () => {
-        els.micCommandBtn.classList.remove('text-red-600', 'mic-listening');
-      };
-    }
-
-    els.micCommandBtn.addEventListener('click', () => {
-      if (!recognition) {
-        showCommandToast('Voice recognition is not supported in this browser. Type your command instead.');
-        return;
-      }
-      if (state.isPlaying && !state.isPaused) {
-        togglePlayPause();
-      }
-      recognition.lang = state.lang === 'ar' ? 'ar-SA' : state.lang === 'tr' ? 'tr-TR' : 'en-US';
-      try {
-        recognition.start();
-      } catch (e) {
-        recognition.stop();
-      }
-    });
-
-    // ==========================================
-    // 9. EVENT LISTENERS & CUSTOM BOOK IMPORT (PDF + TXT)
-    // ==========================================
     document.querySelectorAll('.lang-btn').forEach(btn => {
-      btn.addEventListener('click', () => switchLanguage(btn.dataset.lang));
-    });
-
-    els.playPauseBtn.addEventListener('click', togglePlayPause);
-    els.stopBtn.addEventListener('click', () => stopSpeech(true));
-    els.readChapterBtn.addEventListener('click', () => speakSentence(0));
-    els.prevSentenceBtn.addEventListener('click', () => speakSentence(Math.max(0, state.currentSentenceIndex - 1)));
-    els.nextSentenceBtn.addEventListener('click', () => speakSentence(Math.min(state.sentences.length - 1, state.currentSentenceIndex + 1)));
-
-    els.prevChapterBtn.addEventListener('click', () => selectChapter(state.chapterIndex - 1, false));
-    els.nextChapterBtn.addEventListener('click', () => selectChapter(state.chapterIndex + 1, false));
-
-    els.voiceSelect.addEventListener('change', (e) => {
-      state.selectedVoiceURI = e.target.value;
-      if (els.voiceSelectStudio) els.voiceSelectStudio.value = state.selectedVoiceURI;
-      if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
-      }
-    });
-
-    els.voiceSelectStudio.addEventListener('change', (e) => {
-      state.selectedVoiceURI = e.target.value;
-      els.voiceSelect.value = state.selectedVoiceURI;
-      if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
-      }
-    });
-
-    els.showAllVoicesCheckbox.addEventListener('change', (e) => {
-      state.showAllVoices = e.target.checked;
-      populateVoicesForLanguage();
-    });
-
-    els.toggleVoiceStudioBtn.addEventListener('click', () => {
-      els.voiceStudioPanel.classList.toggle('hidden');
-    });
-
-    els.testVoiceBtn.addEventListener('click', () => {
-      const sample = state.lang === 'ar'
-        ? 'مَرْحَبًا بِكَ فِي تَطْبِيقِ بِي تِي إِنْ ثَلَاثَة، صَوْتٌ عَمِيقٌ وَقِرَاءَةٌ إِعْرَابِيَّةٌ وَاضِحَةٌ.'
-        : state.lang === 'tr'
-        ? 'BTN3 kişisel sesli kitap okuyucuya hoş geldiniz. Bu, derin bas ses tonu testidir.'
-        : 'Welcome to BTN3 personal voice reader. This is a deep bass voice and speed test.';
-      speakSelectedSnippet(sample);
-    });
-
-    document.querySelectorAll('.tone-preset-btn').forEach(btn => {
-      btn.addEventListener('click', () => applyTonePreset(btn.dataset.tonePreset));
-    });
-
-    els.rateSlider.addEventListener('input', (e) => {
-      syncSpeedControls(e.target.value);
-      state.customRateOverrides[state.lang] = state.rate;
-      if (state.activeAudioEl) {
-        state.activeAudioEl.playbackRate = state.rate;
-      } else if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
-      }
-    });
-
-    els.rateSliderStudio.addEventListener('input', (e) => {
-      syncSpeedControls(e.target.value);
-      state.customRateOverrides[state.lang] = state.rate;
-      if (state.activeAudioEl) {
-        state.activeAudioEl.playbackRate = state.rate;
-      } else if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
-      }
-    });
-
-    document.querySelectorAll('.speed-pill').forEach(btn => {
       btn.addEventListener('click', () => {
-        syncSpeedControls(parseFloat(btn.dataset.speedJump));
-        state.customRateOverrides[state.lang] = state.rate;
-        if (state.activeAudioEl) {
-          state.activeAudioEl.playbackRate = state.rate;
-        } else if (state.isPlaying && !state.isPaused) {
-          speakSentence(state.currentSentenceIndex);
-        }
+        stopSpeech(true);
+        state.lang = btn.dataset.lang;
+        state.bookIndex = 0;
+        state.chapterIndex = 0;
+        renderApp();
       });
     });
 
-    els.pitchSlider.addEventListener('input', (e) => {
-      state.pitch = parseFloat(e.target.value);
-      els.pitchValue.textContent = state.pitch.toFixed(2);
-      if (!state.activeAudioEl && state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
+    els.prevChapterBtn?.addEventListener('click', () => {
+      if (state.chapterIndex > 0) {
+        stopSpeech(true);
+        state.chapterIndex -= 1;
+        renderApp();
       }
     });
 
-    els.volumeSlider.addEventListener('input', (e) => {
-      state.volume = parseFloat(e.target.value);
-      els.volumeValue.textContent = `${Math.round(state.volume * 100)}%`;
-      if (state.activeAudioEl) {
-        state.activeAudioEl.volume = state.volume;
-      } else if (state.isPlaying && !state.isPaused) {
-        speakSentence(state.currentSentenceIndex);
+    els.nextChapterBtn?.addEventListener('click', () => {
+      const book = getCurrentBook();
+      if (state.chapterIndex < book.chapters.length - 1) {
+        stopSpeech(true);
+        state.chapterIndex += 1;
+        renderApp();
       }
     });
 
-    // Sidebar Toggle
-    els.toggleSidebarBtn.addEventListener('click', () => {
-      els.sidebar.classList.toggle('hidden');
+    els.toggleSidebarBtn?.addEventListener('click', () => {
+      els.sidebar?.classList.toggle('hidden');
     });
 
-    // Settings Popover
-    els.toggleSettingsBtn.addEventListener('click', () => {
-      els.settingsPopover.classList.toggle('hidden');
+    els.toggleSettingsBtn?.addEventListener('click', () => {
+      document.getElementById('settingsPopover')?.classList.toggle('hidden');
     });
-    els.closeSettingsBtn.addEventListener('click', () => {
-      els.settingsPopover.classList.add('hidden');
+
+    document.getElementById('closeSettingsBtn')?.addEventListener('click', () => {
+      document.getElementById('settingsPopover')?.classList.add('hidden');
     });
 
     document.querySelectorAll('.theme-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.theme = btn.dataset.themeChoice;
+        state.theme = btn.dataset.themeChoice || 'navy';
         document.body.setAttribute('data-theme', state.theme);
       });
     });
 
     document.querySelectorAll('.font-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        state.fontFamily = btn.dataset.fontChoice;
-        renderApp();
+        state.fontFamily = btn.dataset.fontChoice || 'serif';
+        renderChapterReader();
       });
     });
 
-    els.fontSizeSlider.addEventListener('input', (e) => {
-      state.fontSize = parseInt(e.target.value, 10);
-      els.fontSizeValue.textContent = `${state.fontSize}px`;
-      els.readerContent.style.fontSize = `${state.fontSize}px`;
+    const fontSlider = document.getElementById('fontSizeSlider');
+    const fontSizeVal = document.getElementById('fontSizeValue');
+    fontSlider?.addEventListener('input', () => {
+      state.fontSize = parseInt(fontSlider.value, 10) || 19;
+      if (fontSizeVal) fontSizeVal.textContent = `${state.fontSize}px`;
+      if (els.readerContent) els.readerContent.style.fontSize = `${state.fontSize}px`;
     });
 
-    // Command Guide Modal
-    els.openGuideBtn.addEventListener('click', () => els.guideModal.classList.remove('hidden'));
-    els.closeGuideBtn.addEventListener('click', () => els.guideModal.classList.add('hidden'));
-
-    // Custom Book Modal & PDF / TXT File Upload
-    els.openCustomBookBtn.addEventListener('click', () => {
-      els.customLangSelect.value = state.lang;
-      els.modalVocalizeBtn.classList.toggle('hidden', state.lang !== 'ar');
-      els.pdfImportStatus.classList.add('hidden');
-      els.customBookModal.classList.remove('hidden');
-    });
-    els.closeCustomBookBtn.addEventListener('click', () => els.customBookModal.classList.add('hidden'));
-    els.cancelCustomBookBtn.addEventListener('click', () => els.customBookModal.classList.add('hidden'));
-
-    els.customLangSelect.addEventListener('change', (e) => {
-      els.modalVocalizeBtn.classList.toggle('hidden', e.target.value !== 'ar');
+    document.getElementById('openGuideBtn')?.addEventListener('click', () => {
+      document.getElementById('guideModal')?.classList.remove('hidden');
     });
 
-    els.modalVocalizeBtn.addEventListener('click', async () => {
-      const textarea = document.getElementById('customContentInput');
-      const rawText = textarea.value.trim();
-      if (!rawText) {
-        showCommandToast('يرجى لصق النص العربي أولاً ليتم تشكيله.');
-        return;
-      }
-      const originalLabel = els.modalVocalizeBtn.innerHTML;
-      els.modalVocalizeBtn.disabled = true;
-      els.modalVocalizeBtn.innerHTML = '<span>⏳ جاري ضبط التشكيل والإعراب...</span>';
-      try {
-        const vocalized = await vocalizeArabicWithGemini(rawText);
-        textarea.value = vocalized;
-        showCommandToast('تم ضبط التشكيل الإعرابي للنص بنجاح!');
-      } catch (err) {
-        showCommandToast('تعذر الاتصال بمحرك التشكيل التلقائي حالياً.');
-      } finally {
-        els.modalVocalizeBtn.disabled = false;
-        els.modalVocalizeBtn.innerHTML = originalLabel;
-      }
+    document.getElementById('closeGuideBtn')?.addEventListener('click', () => {
+      document.getElementById('guideModal')?.classList.add('hidden');
     });
 
-    els.autoVocalizeChapterBtn.addEventListener('click', async () => {
-      const chapter = getCurrentChapter();
-      els.autoVocalizeChapterBtn.disabled = true;
-      els.vocalizeSpinner.classList.remove('hidden');
-      try {
-        const joined = chapter.paragraphs.join('\n\n');
-        const vocalized = await vocalizeArabicWithGemini(joined);
-        chapter.paragraphs = vocalized.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-        state.showTashkeelVisual = true;
-        renderApp();
-        showCommandToast('تم ضبط التشكيل الإعرابي الكامل للفصل (الضمة والفتحة والكسرة والتنوين).');
-      } catch (err) {
-        showCommandToast('تعذر تحديث التشكيل الإعرابي حالياً.');
-      } finally {
-        els.autoVocalizeChapterBtn.disabled = false;
-        els.vocalizeSpinner.classList.add('hidden');
-      }
+    els.openCustomBookBtn?.addEventListener('click', () => {
+      els.customBookModal?.classList.remove('hidden');
     });
 
-    els.toggleTashkeelVisualBtn.addEventListener('click', () => {
-      state.showTashkeelVisual = !state.showTashkeelVisual;
-      renderApp();
-      showCommandToast(
-        state.showTashkeelVisual
-          ? 'تم إظهار علامات التشكيل الإعرابي.'
-          : 'تم إخفاء التشكيل بصرياً مع الإبقاء على النطق الإعرابي الصحيح أثناء القراءة.'
-      );
+    els.closeCustomBookBtn?.addEventListener('click', () => {
+      els.customBookModal?.classList.add('hidden');
     });
 
-    async function extractTextFromPDFFile(file, chosenLang) {
-      if (!window.pdfjsLib) {
-        throw new Error('PDF reader library did not load. Check your internet connection and reload.');
-      }
-      const arrayBuffer = await file.arrayBuffer();
-      const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
-      const totalPages = pdf.numPages;
-      const pageSections = [];
-
-      for (let pageNum = 1; pageNum <= totalPages; pageNum++) {
-        els.pdfImportStatusText.textContent = `Extracting PDF page ${pageNum} of ${totalPages}...`;
-        const page = await pdf.getPage(pageNum);
-        const textContent = await page.getTextContent();
-
-        let lastY = null;
-        let currentLine = [];
-        const lines = [];
-
-        for (const item of textContent.items) {
-          const str = item.str;
-          if (!str) continue;
-          const y = item.transform ? item.transform[5] : null;
-          if (lastY !== null && y !== null && Math.abs(y - lastY) > 6) {
-            lines.push(currentLine.join(' ').trim());
-            currentLine = [str];
-          } else {
-            currentLine.push(str);
-          }
-          if (y !== null) lastY = y;
-        }
-        if (currentLine.length) lines.push(currentLine.join(' ').trim());
-
-        const pageText = lines
-          .filter(Boolean)
-          .join('\n')
-          .replace(/\s+([.,;:!?؟])/g, '$1')
-          .trim();
-
-        if (pageText) {
-          const pageHeader = chosenLang === 'ar'
-            ? `### الصفحة ${pageNum}`
-            : chosenLang === 'tr'
-            ? `### Sayfa ${pageNum}`
-            : `### Page ${pageNum}`;
-          pageSections.push(`${pageHeader}\n${pageText}`);
-        }
-      }
-
-      return {
-        fullText: pageSections.join('\n\n'),
-        totalPages
-      };
-    }
-
-    els.bookFileInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      const isPDF = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-      const titleInput = document.getElementById('customTitleInput');
-      const contentInput = document.getElementById('customContentInput');
-
-      if (!titleInput.value) {
-        titleInput.value = file.name.replace(/\.(pdf|txt)$/i, '');
-      }
-
-      if (isPDF) {
-        els.pdfImportStatus.classList.remove('hidden');
-        els.pdfImportStatusText.textContent = `Loading "${file.name}"...`;
-        els.saveCustomBookBtn.disabled = true;
-        try {
-          const { fullText, totalPages } = await extractTextFromPDFFile(file, els.customLangSelect.value);
-          if (!fullText.trim()) {
-            els.pdfImportStatusText.textContent = 'This PDF appears to be scanned images (no selectable text). Use "Scan Page" in the top bar to read page photos!';
-          } else {
-            contentInput.value = fullText;
-            const detected = detectTextLanguage(fullText);
-            els.customLangSelect.value = detected;
-            els.modalVocalizeBtn.classList.toggle('hidden', detected !== 'ar');
-            els.pdfImportStatusText.textContent = `Loaded ${totalPages} PDF page(s) successfully! Click "Save to Library" to read.`;
-          }
-        } catch (err) {
-          els.pdfImportStatusText.textContent = `PDF error: ${err.message}`;
-        } finally {
-          els.saveCustomBookBtn.disabled = false;
-        }
-        return;
-      }
-
-      // Plain .txt file
-      els.pdfImportStatus.classList.add('hidden');
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        contentInput.value = ev.target.result;
-        const detected = detectTextLanguage(ev.target.result);
-        els.customLangSelect.value = detected;
-        els.modalVocalizeBtn.classList.toggle('hidden', detected !== 'ar');
-      };
-      reader.readAsText(file);
+    els.cancelCustomBookBtn?.addEventListener('click', () => {
+      els.customBookModal?.classList.add('hidden');
     });
 
-    els.customBookForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const title = document.getElementById('customTitleInput').value.trim();
-      const lang = document.getElementById('customLangSelect').value;
-      const rawContent = document.getElementById('customContentInput').value.trim();
-
-      if (!title || !rawContent) return;
-
-      const sections = rawContent.split(/^###\s+/m).filter(Boolean);
-      const chapters = sections.map((sec, idx) => {
-        const lines = sec.split('\n');
-        const hasExplicitHeading = rawContent.trim().startsWith('###') || sections.length > 1;
-        const chTitle = hasExplicitHeading ? lines[0].trim() : (lang === 'ar' ? `الفصل ${idx + 1}` : lang === 'tr' ? `Bölüm ${idx + 1}` : `Chapter ${idx + 1}`);
-        const bodyText = hasExplicitHeading ? lines.slice(1).join('\n') : sec;
-        const paragraphs = bodyText.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-        return {
-          title: chTitle,
-          paragraphs: paragraphs.length ? paragraphs : [bodyText.trim()]
-        };
-      });
-
-      const newBook = {
-        id: `custom-${Date.now()}`,
-        lang,
-        dir: lang === 'ar' ? 'rtl' : 'ltr',
-        category: lang === 'ar' ? 'كتاب مخصص' : lang === 'tr' ? 'Özel Kitap' : 'Custom Book',
-        title,
-        author: lang === 'ar' ? 'مكتبتي' : lang === 'tr' ? 'Kütüphanem' : 'Personal Import',
-        chapters
-      };
-
-      LIBRARY_DATA[lang].push(newBook);
-      els.customBookModal.classList.add('hidden');
-      els.customBookForm.reset();
-      els.pdfImportStatus.classList.add('hidden');
-
-      stopSpeech(true);
-      state.lang = lang;
-      state.bookIndex = LIBRARY_DATA[lang].length - 1;
-      state.chapterIndex = 0;
-      renderApp();
-      showCommandToast(`Added "${title}" (${chapters.length} chapter(s)) to your ${lang.toUpperCase()} library.`);
+    els.openAssistantBtn?.addEventListener('click', () => {
+      els.assistantModal?.classList.remove('hidden');
     });
 
-    // ==========================================
-    // 9B. BOOK PAGE / PHOTO OCR SCANNER HANDLERS
-    // ==========================================
-    let uploadedPhotoBase64 = '';
-    let uploadedPhotoMime = 'image/jpeg';
-
-    function detectTextLanguage(text) {
-      if (/[\u0600-\u06FF]/.test(text)) return 'ar';
-      if (/[ğüşöçıİĞÜŞÖÇ]/.test(text)) return 'tr';
-      return state.lang || 'en';
-    }
-
-    els.openPhotoScanBtn.addEventListener('click', () => {
-      els.photoLangSelect.value = state.lang;
-      els.photoScanModal.classList.remove('hidden');
+    els.closeAssistantBtn?.addEventListener('click', () => {
+      els.assistantModal?.classList.add('hidden');
     });
-
-    els.closePhotoScanBtn.addEventListener('click', () => {
-      els.photoScanModal.classList.add('hidden');
-    });
-
-    els.choosePhotoBtn.addEventListener('click', () => {
-      els.photoFileInput.click();
-    });
-
-    els.photoFileInput.addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      uploadedPhotoMime = file.type || 'image/jpeg';
-
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const dataUrl = ev.target.result;
-        uploadedPhotoBase64 = dataUrl.split(',')[1];
-        els.photoPreviewImg.src = dataUrl;
-        els.photoPreviewContainer.classList.remove('hidden');
-        els.extractPhotoTextBtn.disabled = false;
-        els.photoStatusNote.textContent = `Loaded "${file.name}". Click "Extract & Prepare Text" to transcribe.`;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    els.extractPhotoTextBtn.addEventListener('click', async () => {
-      if (!uploadedPhotoBase64) return;
-      els.extractPhotoTextBtn.disabled = true;
-      els.photoExtractSpinner.classList.remove('hidden');
-      els.photoStatusNote.textContent = 'Reading page image and preparing clean text...';
-
-      try {
-        const chosenLang = els.photoLangSelect.value;
-        const extracted = await extractTextFromBookPhoto(uploadedPhotoBase64, uploadedPhotoMime, chosenLang);
-        const detected = chosenLang === 'auto' ? detectTextLanguage(extracted) : chosenLang;
-
-        els.extractedTextArea.value = extracted;
-        els.extractedTextArea.setAttribute('dir', detected === 'ar' ? 'rtl' : 'ltr');
-        els.detectedLangBadge.textContent = detected === 'ar' ? 'العربية (مع التشكيل)' : detected === 'tr' ? 'Türkçe' : 'English';
-        els.extractedResultBox.classList.remove('hidden');
-        els.photoStatusNote.textContent = 'Text extracted! Read immediately or open inside the BTN3 reader.';
-      } catch (err) {
-        els.photoStatusNote.textContent = `Could not extract text: ${err.message}`;
-      } finally {
-        els.extractPhotoTextBtn.disabled = false;
-        els.photoExtractSpinner.classList.add('hidden');
-      }
-    });
-
-    els.readExtractedNowBtn.addEventListener('click', () => {
-      const text = els.extractedTextArea.value.trim();
-      if (!text) return;
-      const detected = els.photoLangSelect.value === 'auto' ? detectTextLanguage(text) : els.photoLangSelect.value;
-      if (state.lang !== detected) {
-        switchLanguage(detected);
-      }
-      els.photoScanModal.classList.add('hidden');
-      speakSelectedSnippet(text);
-    });
-
-    els.saveExtractedToBookBtn.addEventListener('click', () => {
-      const text = els.extractedTextArea.value.trim();
-      if (!text) return;
-      const lang = els.photoLangSelect.value === 'auto' ? detectTextLanguage(text) : els.photoLangSelect.value;
-      const titleInput = els.photoTitleInput.value.trim();
-      const title = titleInput || (
-        lang === 'ar' ? `صفحة مصوّرة (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` :
-        lang === 'tr' ? `Taranan Sayfa (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})` :
-        `Scanned Page (${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})`
-      );
-
-      const paragraphs = text.split(/\n\s*\n/).map(p => p.trim()).filter(Boolean);
-      const scannedBook = {
-        id: `scan-${Date.now()}`,
-        lang,
-        dir: lang === 'ar' ? 'rtl' : 'ltr',
-        category: lang === 'ar' ? 'قراءة من صورة' : lang === 'tr' ? 'Fotoğraftan Okuma' : 'Page Photo Scan',
-        title,
-        author: 'BTN3 Optical Reader',
-        chapters: [{
-          title: lang === 'ar' ? 'النص المستخرج من الصورة' : lang === 'tr' ? 'Fotoğraftan Çıkarılan Metin' : 'Scanned Page Content',
-          paragraphs: paragraphs.length ? paragraphs : [text]
-        }]
-      };
-
-      LIBRARY_DATA[lang].push(scannedBook);
-      els.photoScanModal.classList.add('hidden');
-
-      stopSpeech(true);
-      state.lang = lang;
-      state.bookIndex = LIBRARY_DATA[lang].length - 1;
-      state.chapterIndex = 0;
-      renderApp();
-      setTimeout(() => speakSentence(0), 150);
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (!document.getElementById('personalLockOverlay').classList.contains('hidden')) return;
-      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
-      if (e.code === 'Space') {
-        e.preventDefault();
-        togglePlayPause();
-      }
-    });
-
-    // ==========================================
-    // 10. PERSONAL OWNER LOCK & PERMISSION GATE
-    // ==========================================
-    const LOCK_STORAGE_KEY = 'btn3_owner_passcode_hash';
-    const LOCK_HINT_KEY = 'btn3_owner_passcode_hint';
-
-    function hashPasscode(str) {
-      const normalized = String(str || '');
-      let hash = 2166136261;
-      for (let i = 0; i < normalized.length; i++) {
-        hash ^= normalized.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return (hash >>> 0).toString(16);
-    }
-
-    function initPersonalLock() {
-      const overlay = document.getElementById('personalLockOverlay');
-      const setupForm = document.getElementById('lockSetupForm');
-      const unlockForm = document.getElementById('lockUnlockForm');
-      const subtitle = document.getElementById('lockSubtitle');
-      const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
-      const savedHint = localStorage.getItem(LOCK_HINT_KEY);
-
-      overlay.classList.remove('hidden');
-      if (!savedHash) {
-        subtitle.textContent = 'First-Time Owner Setup • Secure Your Personal Library';
-        setupForm.classList.remove('hidden');
-        unlockForm.classList.add('hidden');
-      } else {
-        subtitle.textContent = 'Locked • Owner Permission Required to Access BTN3';
-        setupForm.classList.add('hidden');
-        unlockForm.classList.remove('hidden');
-        const hintEl = document.getElementById('lockHintDisplay');
-        if (savedHint) {
-          hintEl.textContent = `Owner Hint: ${savedHint}`;
-          hintEl.classList.remove('hidden');
-        } else {
-          hintEl.classList.add('hidden');
-        }
-      }
-    }
 
     document.getElementById('lockSetupForm').addEventListener('submit', (e) => {
       e.preventDefault();
