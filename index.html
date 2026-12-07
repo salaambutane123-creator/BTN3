@@ -1594,9 +1594,13 @@
           const code = (setupPassInput?.value || '').trim();
           const hint = (setupHintInput?.value || '').trim();
           if (code.length < 4) {
-            unlockPersonalApp();
+            if (errEl) {
+              errEl.textContent = 'Please enter at least 4 characters for your Owner Passcode (or click "Enter BTN3 Now").';
+              errEl.classList.remove('hidden');
+            }
             return;
           }
+          if (errEl) errEl.classList.add('hidden');
           localStorage.setItem(LOCK_STORAGE_KEY, hashPasscode(code));
           if (hint) localStorage.setItem(LOCK_HINT_KEY, hint);
           else localStorage.removeItem(LOCK_HINT_KEY);
@@ -1665,6 +1669,7 @@
       const savedHash = localStorage.getItem(LOCK_STORAGE_KEY);
       const savedHint = localStorage.getItem(LOCK_HINT_KEY);
 
+      overlay.style.display = 'flex';
       overlay.classList.remove('hidden');
       if (!forceSetup && savedHash) {
         setupForm.classList.add('hidden');
@@ -1705,6 +1710,18 @@
       if (resetUI) {
         updatePlayerUI();
         updateReadingProgressBar();
+      }
+    }
+
+    function unlockPersonalApp() {
+      const overlay = document.getElementById('personalLockOverlay');
+      const errEl = document.getElementById('lockErrorMsg');
+      const unlockInput = document.getElementById('unlockPasscodeInput');
+      if (errEl) errEl.classList.add('hidden');
+      if (unlockInput) unlockInput.value = '';
+      if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.style.display = 'none';
       }
     }
 
